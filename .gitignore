@@ -1,0 +1,33 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# --- Environnement local (peut contenir des chemins / secrets) ---
+.env
+
+# --- Données : jamais dans Git (volumineuses, régénérables) ---
+# On garde seulement les README qui expliquent comment les obtenir.
+data/raw/*
+data/processed/*
+!data/README.md
+
+# --- Modèles entraînés : régénérables avec `make train` ---
+artifacts/*
+!artifacts/README.md
+
+# --- IDE / OS ---
+.vscode/
+.idea/
+.DS_Store
+*.log
+
+# --- Frontend (web/) ---
+web/node_modules/
+web/dist/
+web/*.tsbuildinfo

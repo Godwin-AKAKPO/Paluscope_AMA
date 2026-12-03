@@ -1,0 +1,60 @@
+{
+  "two_models": {
+    "summary": "Deux premiers modèles du classement (extrait)",
+    "value": {
+      "current_feature_version": "2.0.0",
+      "champion_model_id": "gradient_boosting-20261129_135559",
+      "default_model_id": "gradient_boosting-20261129_135559",
+      "models": [
+        {
+          "model_id": "gradient_boosting-20261129_135559",
+          "display_name": "Gradient Boosting",
+          "algorithm": "HistGradientBoostingClassifier",
+          "created_at_utc": "2026-11-29T14:22:38+00:00",
+          "feature_version": "2.0.0",
+          "is_champion": true,
+          "is_default": true,
+          "compatible": true,
+          "threshold": 0.4092,
+          "val_roc_auc": 0.9923,
+          "test_metrics": {
+            "tp": 1218,
+            "fp": 68,
+            "tn": 2000,
+            "fn": 69,
+            "accuracy": 0.9592,
+            "sensitivity": 0.9464,
+            "specificity": 0.9671,
+            "precision": 0.9471,
+            "f1": 0.9468,
+            "roc_auc": 0.9898
+          }
+        },
+        {
+          "model_id": "random_forest-20261129_135559",
+          "display_name": "Forêt aléatoire",
+          "algorithm": "RandomForestClassifier",
+          "created_at_utc": "2026-11-29T14:21:01+00:00",
+          "feature_version": "2.0.0",
+          "is_champion": false,
+          "is_default": false,
+          "compatible": true,
+          "threshold": 0.4732,
+          "val_roc_auc": 0.9915,
+          "test_metrics": {
+            "tp": 1226,
+            "fp": 66,
+            "tn": 2002,
+            "fn": 61,
+            "accuracy": 0.9621,
+            "sensitivity": 0.9526,
+            "specificity": 0.9681,
+            "precision": 0.9489,
+            "f1": 0.9508,
+            "roc_auc": 0.9896
+          }
+        }
+      ]
+    }
+  }
+}

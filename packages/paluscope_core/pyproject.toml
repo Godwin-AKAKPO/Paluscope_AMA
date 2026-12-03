@@ -1,0 +1,33 @@
+# =============================================================================
+# paluscope-core — bibliothèque scientifique partagée
+# =============================================================================
+# Contient TOUT le calcul "image → nombres" :
+#   lecture d'image, contrôle qualité, segmentation de la cellule,
+#   détection de la chromatine, extraction des features, registre, split.
+#
+# Pourquoi un package séparé ? L'entraînement (ml/) et l'API (api/) importent
+# exactement le même code : un modèle est donc toujours servi avec des features
+# calculées de la même façon qu'à l'entraînement.
+# =============================================================================
+
+[project]
+name = "paluscope-core"
+version = "2.0.0"
+description = "Vision classique et feature engineering pour la microscopie du paludisme"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",               # statistiques (asymétrie, aplatissement)
+    "pandas>=2.1",               # tableaux (registre, split)
+    "opencv-python-headless>=4.8",  # conversions de couleur, morphologie, Sobel
+    "scikit-image>=0.22",        # régions, GLCM, LBP, HOG
+    "pillow>=10.0",              # décodage des fichiers image
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# Disposition "src/" : le code est dans src/paluscope_core/.
+[tool.hatch.build.targets.wheel]
+packages = ["src/paluscope_core"]

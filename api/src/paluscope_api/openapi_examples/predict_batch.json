@@ -1,0 +1,86 @@
+{
+  "mixed": {
+    "summary": "Une cellule analysée, un fichier illisible",
+    "value": {
+      "model": {
+        "model_id": "gradient_boosting-20261129_135559",
+        "display_name": "Gradient Boosting",
+        "feature_version": "2.0.0"
+      },
+      "summary": {
+        "n_images": 2,
+        "n_errors": 1,
+        "n_parasite_suspecte": 1,
+        "n_aucun_parasite": 0,
+        "n_non_interpretable": 0
+      },
+      "items": [
+        {
+          "index": 0,
+          "result": {
+            "filename": "C101P62ThinF_IMG_20150918_151006_cell_66.png",
+            "sha256": "5337cdf86323ce342624a54cf59efaa6b4f48bb68eeb087d6289b796bfeff781",
+            "quality": {
+              "status": "ACCEPTABLE",
+              "reasons": [],
+              "metrics": {
+                "width": 151,
+                "height": 148,
+                "cell_pixels": 17536,
+                "cell_area_fraction": 0.7847,
+                "segmentation_method": "black_background",
+                "segmentation_fallback": false,
+                "sharpness": 23.8984,
+                "brightness": 0.6528,
+                "contrast_rms": 0.0531,
+                "contrast_michelson": 0.2804,
+                "pct_overexposed": 0.0,
+                "pct_underexposed": 0.0
+              }
+            },
+            "prediction": {
+              "probability_parasitized": 0.9994,
+              "threshold": 0.4092,
+              "decision": "PARASITE_SUSPECTE",
+              "model": {
+                "model_id": "gradient_boosting-20261129_135559",
+                "display_name": "Gradient Boosting",
+                "feature_version": "2.0.0"
+              }
+            },
+            "chromatin": {
+              "n_blobs": 7,
+              "area_ratio": 0.0453,
+              "blob_areas_px": [
+                13,
+                355,
+                123,
+                5,
+                4,
+                217,
+                77
+              ],
+              "lightness_median": 67.114,
+              "lightness_threshold": 59.114
+            },
+            "warnings": [],
+            "features": null,
+            "processing_ms": 60.31,
+            "disclaimer": "PaluScope est un prototype de recherche et de formation. Ce résultat est une aide à la lecture destinée à un microscopiste ; il ne constitue pas un diagnostic clinique."
+          },
+          "error": null
+        },
+        {
+          "index": 1,
+          "result": null,
+          "error": {
+            "filename": "notes.txt",
+            "code": "UNSUPPORTED_IMAGE",
+            "message": "Fichier image illisible : cannot identify image file <_io.BytesIO object at 0x732656fd3600>"
+          }
+        }
+      ],
+      "disclaimer": "PaluScope est un prototype de recherche et de formation. Ce résultat est une aide à la lecture destinée à un microscopiste ; il ne constitue pas un diagnostic clinique."
+    }
+  }
+}

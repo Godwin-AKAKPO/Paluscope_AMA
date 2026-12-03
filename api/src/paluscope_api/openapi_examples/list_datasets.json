@@ -1,0 +1,21 @@
+{
+  "catalog": {
+    "summary": "Catalogue des datasets",
+    "value": {
+      "datasets": [
+        {
+          "dataset_id": "nih_malaria",
+          "name": "NIH/NLM Malaria Cell Images",
+          "status": "ingéré",
+          "role": "Entraînement, validation et test des modèles de la Phase 2.",
+          "smear_type": "thin",
+          "references": [
+            "https://lhncbc.nlm.nih.gov/LHC-research/LHC-projects/image-processing/malaria-datasheet.html",
+            "https://pmc.ncbi.nlm.nih.gov/articles/PMC7277980/"
+          ],
+          "built": true
+        }
+      ]
+    }
+  }
+}

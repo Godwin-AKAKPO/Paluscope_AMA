@@ -1,0 +1,85 @@
+{
+  "nih": {
+    "summary": "Dataset NIH construit",
+    "value": {
+      "dataset_id": "nih_malaria",
+      "catalog": {
+        "name": "NIH/NLM Malaria Cell Images",
+        "status": "ingéré",
+        "role": "Entraînement, validation et test des modèles de la Phase 2.",
+        "smear_type": "thin",
+        "unit": "cellule isolée (globule rouge détouré sur fond noir)",
+        "labels": {
+          "Parasitized": 1,
+          "Uninfected": 0
+        },
+        "species": "Plasmodium falciparum",
+        "acquisition": "Frottis minces colorés au Giemsa, photographiés avec la caméra d'un smartphone monté sur un microscope optique (Chittagong Medical College Hospital, Bangladesh) ; annotation par un lecteur expert (MORU, Bangkok).",
+        "cohort": "200 patients : 150 infectés, 50 sains.",
+        "expected_images": 27558,
+        "license": "Mis à disposition publiquement par la U.S. National Library of Medicine. Vérifier les conditions d'utilisation sur la page officielle avant toute diffusion.",
+        "references": [
+          "https://lhncbc.nlm.nih.gov/LHC-research/LHC-projects/image-processing/malaria-datasheet.html",
+          "https://pmc.ncbi.nlm.nih.gov/articles/PMC7277980/"
+        ],
+        "patient_id_source": "Préfixe C<n> du nom de fichier (voir paluscope_core.registry)."
+      },
+      "built_at_utc": "2026-11-29T13:32:10+00:00",
+      "feature_version": "2.0.0",
+      "n_features": 78,
+      "counts": {
+        "images_scanned": 27558,
+        "unreadable": 0,
+        "duplicates": 0,
+        "label_conflicts": 0,
+        "missing_patient_id": 0,
+        "eligible": 27558,
+        "patients": 200,
+        "per_class": {
+          "Parasitized": 13779,
+          "Uninfected": 13779
+        }
+      },
+      "quality_by_class": {
+        "Parasitized": {
+          "ACCEPTABLE": 13778,
+          "WARNING": 1
+        },
+        "Uninfected": {
+          "ACCEPTABLE": 13762,
+          "WARNING": 17
+        }
+      },
+      "split": {
+        "group_column": "patient_id",
+        "seed": 42,
+        "ratios": {
+          "train": 0.7,
+          "val": 0.15,
+          "test": 0.15
+        },
+        "groups_per_split": {
+          "train": 140,
+          "val": 30,
+          "test": 30
+        },
+        "rows_per_split": {
+          "train": 19736,
+          "val": 4467,
+          "test": 3355
+        },
+        "positive_rate_per_split": {
+          "train": 0.5117,
+          "val": 0.5357,
+          "test": 0.3836
+        },
+        "leaked_groups": []
+      },
+      "environment": {
+        "python": "3.12.3",
+        "numpy": "2.5.4",
+        "paluscope-core": "non installé"
+      }
+    }
+  }
+}

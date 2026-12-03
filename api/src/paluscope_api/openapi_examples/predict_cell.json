@@ -1,0 +1,153 @@
+{
+  "positive": {
+    "summary": "Cellule parasitée → PARASITE_SUSPECTE",
+    "value": {
+      "filename": "C101P62ThinF_IMG_20150918_151006_cell_66.png",
+      "sha256": "5337cdf86323ce342624a54cf59efaa6b4f48bb68eeb087d6289b796bfeff781",
+      "quality": {
+        "status": "ACCEPTABLE",
+        "reasons": [],
+        "metrics": {
+          "width": 151,
+          "height": 148,
+          "cell_pixels": 17536,
+          "cell_area_fraction": 0.7847,
+          "segmentation_method": "black_background",
+          "segmentation_fallback": false,
+          "sharpness": 23.8984,
+          "brightness": 0.6528,
+          "contrast_rms": 0.0531,
+          "contrast_michelson": 0.2804,
+          "pct_overexposed": 0.0,
+          "pct_underexposed": 0.0
+        }
+      },
+      "prediction": {
+        "probability_parasitized": 0.9994,
+        "threshold": 0.4092,
+        "decision": "PARASITE_SUSPECTE",
+        "model": {
+          "model_id": "gradient_boosting-20261129_135559",
+          "display_name": "Gradient Boosting",
+          "feature_version": "2.0.0"
+        }
+      },
+      "chromatin": {
+        "n_blobs": 7,
+        "area_ratio": 0.0453,
+        "blob_areas_px": [
+          13,
+          355,
+          123,
+          5,
+          4,
+          217,
+          77
+        ],
+        "lightness_median": 67.114,
+        "lightness_threshold": 59.114
+      },
+      "warnings": [],
+      "features": null,
+      "processing_ms": 38.52,
+      "disclaimer": "PaluScope est un prototype de recherche et de formation. Ce résultat est une aide à la lecture destinée à un microscopiste ; il ne constitue pas un diagnostic clinique."
+    }
+  },
+  "negative": {
+    "summary": "Cellule saine → AUCUN_PARASITE_DETECTE",
+    "value": {
+      "filename": "C101P62ThinF_IMG_20150918_151942_cell_28.png",
+      "sha256": "3904fb96d5301620ee969e9ed9fe9dcb68b83b3c64ff8849dd34a51b4e93a38a",
+      "quality": {
+        "status": "ACCEPTABLE",
+        "reasons": [],
+        "metrics": {
+          "width": 130,
+          "height": 130,
+          "cell_pixels": 11629,
+          "cell_area_fraction": 0.6881,
+          "segmentation_method": "black_background",
+          "segmentation_fallback": false,
+          "sharpness": 8.8625,
+          "brightness": 0.6701,
+          "contrast_rms": 0.0188,
+          "contrast_michelson": 0.0693,
+          "pct_overexposed": 0.0,
+          "pct_underexposed": 0.0
+        }
+      },
+      "prediction": {
+        "probability_parasitized": 0.0717,
+        "threshold": 0.4092,
+        "decision": "AUCUN_PARASITE_DETECTE",
+        "model": {
+          "model_id": "gradient_boosting-20261129_135559",
+          "display_name": "Gradient Boosting",
+          "feature_version": "2.0.0"
+        }
+      },
+      "chromatin": {
+        "n_blobs": 1,
+        "area_ratio": 0.0042,
+        "blob_areas_px": [
+          49
+        ],
+        "lightness_median": 68.256,
+        "lightness_threshold": 60.256
+      },
+      "warnings": [],
+      "features": null,
+      "processing_ms": 48.47,
+      "disclaimer": "PaluScope est un prototype de recherche et de formation. Ce résultat est une aide à la lecture destinée à un microscopiste ; il ne constitue pas un diagnostic clinique."
+    }
+  },
+  "rejected": {
+    "summary": "Qualité insuffisante → NON_INTERPRETABLE",
+    "value": {
+      "filename": "cellule_floue.png",
+      "sha256": "f383d63edb9754b323e31f77640740a257c7f44a13c6c8cde5155338ebbfa04d",
+      "quality": {
+        "status": "REJECTED",
+        "reasons": [
+          "Image floue (netteté 0.0 < 2.0).",
+          "Contraste quasi nul (RMS 0.000)."
+        ],
+        "metrics": {
+          "width": 120,
+          "height": 120,
+          "cell_pixels": 6400,
+          "cell_area_fraction": 0.4444,
+          "segmentation_method": "black_background",
+          "segmentation_fallback": false,
+          "sharpness": 0.0,
+          "brightness": 0.6549,
+          "contrast_rms": 0.0,
+          "contrast_michelson": 0.0,
+          "pct_overexposed": 0.0,
+          "pct_underexposed": 0.0
+        }
+      },
+      "prediction": {
+        "probability_parasitized": null,
+        "threshold": 0.4092,
+        "decision": "NON_INTERPRETABLE",
+        "model": {
+          "model_id": "gradient_boosting-20261129_135559",
+          "display_name": "Gradient Boosting",
+          "feature_version": "2.0.0"
+        }
+      },
+      "chromatin": {
+        "n_blobs": 0,
+        "area_ratio": 0.0,
+        "blob_areas_px": [],
+        "lightness_median": 67.224,
+        "lightness_threshold": 59.224
+      },
+      "warnings": [],
+      "features": null,
+      "processing_ms": 16.67,
+      "disclaimer": "PaluScope est un prototype de recherche et de formation. Ce résultat est une aide à la lecture destinée à un microscopiste ; il ne constitue pas un diagnostic clinique."
+    }
+  }
+}

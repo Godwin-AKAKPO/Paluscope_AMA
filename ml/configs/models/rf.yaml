@@ -1,0 +1,18 @@
+# =============================================================================
+# Forêt aléatoire (Random Forest)
+# =============================================================================
+# Moyenne de nombreux arbres, chacun entraîné sur un tirage avec remise des
+# exemples et ne considérant qu'une partie des features à chaque nœud.
+# La moyenne réduit la variance d'un arbre seul (moins de sur-apprentissage).
+#   max_features : part des features tirées à chaque nœud
+
+name: random_forest
+display_name: Forêt aléatoire
+estimator: random_forest
+scale: false
+fixed_params:
+  n_estimators: 300
+param_grid:
+  max_depth: [12, null]
+  min_samples_leaf: [1, 5]
+  max_features: [sqrt, 0.3]

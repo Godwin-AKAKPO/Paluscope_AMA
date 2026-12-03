@@ -1,0 +1,17 @@
+# =============================================================================
+# Régression logistique
+# =============================================================================
+# Modèle linéaire : P(parasite | x) = σ(w·x + b), où σ(z) = 1 / (1 + e^(−z)).
+# Chaque feature reçoit un poids w ; après standardisation, |w| indique
+# directement l'influence de la feature : c'est le modèle le plus explicable.
+# Hyperparamètre C = inverse de la force de régularisation L2 (pénalité sur ‖w‖²).
+# Petit C ⇒ poids contraints, modèle simple ; grand C ⇒ ajustement plus libre.
+
+name: logistic_regression
+display_name: Régression logistique
+estimator: logistic_regression
+scale: true                 # standardisation indispensable : la pénalité L2 compare les poids
+fixed_params:
+  max_iter: 5000            # nombre max d'itérations de l'optimiseur
+param_grid:
+  C: [0.01, 0.1, 1.0, 10.0]

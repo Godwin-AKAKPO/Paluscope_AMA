@@ -1,0 +1,57 @@
+{
+  "acceptable": {
+    "summary": "Image de bonne qualité",
+    "value": {
+      "filename": "C101P62ThinF_IMG_20150918_151006_cell_66.png",
+      "sha256": "5337cdf86323ce342624a54cf59efaa6b4f48bb68eeb087d6289b796bfeff781",
+      "quality": {
+        "status": "ACCEPTABLE",
+        "reasons": [],
+        "metrics": {
+          "width": 151,
+          "height": 148,
+          "cell_pixels": 17536,
+          "cell_area_fraction": 0.7847,
+          "segmentation_method": "black_background",
+          "segmentation_fallback": false,
+          "sharpness": 23.8984,
+          "brightness": 0.6528,
+          "contrast_rms": 0.0531,
+          "contrast_michelson": 0.2804,
+          "pct_overexposed": 0.0,
+          "pct_underexposed": 0.0
+        }
+      },
+      "processing_ms": 3.29
+    }
+  },
+  "rejected": {
+    "summary": "Image inexploitable (cellule uniforme)",
+    "value": {
+      "filename": "cellule_floue.png",
+      "sha256": "f383d63edb9754b323e31f77640740a257c7f44a13c6c8cde5155338ebbfa04d",
+      "quality": {
+        "status": "REJECTED",
+        "reasons": [
+          "Image floue (netteté 0.0 < 2.0).",
+          "Contraste quasi nul (RMS 0.000)."
+        ],
+        "metrics": {
+          "width": 120,
+          "height": 120,
+          "cell_pixels": 6400,
+          "cell_area_fraction": 0.4444,
+          "segmentation_method": "black_background",
+          "segmentation_fallback": false,
+          "sharpness": 0.0,
+          "brightness": 0.6549,
+          "contrast_rms": 0.0,
+          "contrast_michelson": 0.0,
+          "pct_overexposed": 0.0,
+          "pct_underexposed": 0.0
+        }
+      },
+      "processing_ms": 1.81
+    }
+  }
+}

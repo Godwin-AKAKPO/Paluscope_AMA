@@ -1,0 +1,37 @@
+# =============================================================================
+# paluscope-ml — construction du dataset, entraînement et évaluation
+# =============================================================================
+# Tout ce code tourne HORS LIGNE, en ligne de commande. Il produit :
+#   data/processed/   → le dataset tabulaire (features + registre + split)
+#   artifacts/models/ → les modèles entraînés et leurs "model cards"
+# L'API ne fait que LIRE ces fichiers ; elle n'entraîne jamais.
+# =============================================================================
+
+[project]
+name = "paluscope-ml"
+version = "0.1.0"
+description = "Apprentissage supervisé PaluScope (Phase 2) : 6 classifieurs sur features explicites"
+requires-python = ">=3.11"
+dependencies = [
+    "paluscope-core",
+    "scikit-learn>=1.5",   # modèles, validation croisée, métriques
+    "joblib>=1.3",         # sauvegarde des modèles + calcul parallèle
+    "pandas>=2.1",
+    "pyarrow>=14.0",       # lecture/écriture Parquet
+    "pyyaml>=6.0",         # fichiers de configuration
+]
+
+# Commandes installées dans le .venv (équivalent de `python -m ...`).
+[project.scripts]
+paluscope-build-dataset = "paluscope_ml.build_dataset:main"
+paluscope-train = "paluscope_ml.train:main"
+
+[tool.uv.sources]
+paluscope-core = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/paluscope_ml"]

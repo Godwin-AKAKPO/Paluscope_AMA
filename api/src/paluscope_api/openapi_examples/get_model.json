@@ -1,0 +1,206 @@
+{
+  "champion": {
+    "summary": "Model card du champion (listes raccourcies)",
+    "value": {
+      "model_id": "gradient_boosting-20261129_135559",
+      "run_id": "run_20261129_135559",
+      "name": "gradient_boosting",
+      "display_name": "Gradient Boosting",
+      "algorithm": "HistGradientBoostingClassifier",
+      "pipeline_steps": [
+        "clf"
+      ],
+      "created_at_utc": "2026-11-29T14:22:38+00:00",
+      "training_seconds": 95.9,
+      "is_champion": true,
+      "compatible": true,
+      "task": {
+        "type": "binary_classification",
+        "unit": "cellule isolée (image d'un seul globule rouge)",
+        "labels": {
+          "0": "Uninfected",
+          "1": "Parasitized"
+        },
+        "positive_class": "Parasitized"
+      },
+      "feature_version": "2.0.0",
+      "feature_names": [
+        "geom_area",
+        "geom_perimeter",
+        "geom_equivalent_diameter",
+        "geom_circularity",
+        "… (78 au total)"
+      ],
+      "dataset": {
+        "dataset_id": "nih_malaria",
+        "features_sha256": "e6337f20ba55960753e2930b2f575e1c8edfb833cf6e9c386c434346bb023474",
+        "built_at_utc": "2026-11-29T13:32:10+00:00",
+        "split_seed": 42,
+        "group_column": "patient_id",
+        "n_cells": {
+          "train": 19736,
+          "val": 4467,
+          "test": 3355
+        },
+        "n_patients": {
+          "train": 140,
+          "val": 30,
+          "test": 30
+        }
+      },
+      "hyperparameters": {
+        "search_space": {
+          "learning_rate": [
+            0.05,
+            0.1
+          ],
+          "max_iter": [
+            200,
+            400
+          ],
+          "max_leaf_nodes": [
+            15,
+            31
+          ]
+        },
+        "fixed": {
+          "early_stopping": false
+        },
+        "final_only": {},
+        "selected": {
+          "learning_rate": 0.05,
+          "max_iter": 200,
+          "max_leaf_nodes": 31
+        }
+      },
+      "cross_validation": {
+        "method": "GroupKFold(5) par patient sur le train",
+        "scoring": "roc_auc",
+        "best_score_mean": 0.9898,
+        "best_score_std": 0.0069,
+        "n_candidates": 8,
+        "search_samples": 19736,
+        "all_candidates": [
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_iter": 200,
+              "max_leaf_nodes": 15
+            },
+            "mean": 0.9895,
+            "std": 0.0073
+          },
+          {
+            "params": {
+              "learning_rate": 0.05,
+              "max_iter": 200,
+              "max_leaf_nodes": 31
+            },
+            "mean": 0.9898,
+            "std": 0.0069
+          }
+        ]
+      },
+      "threshold": {
+        "value": 0.4092,
+        "method": "youden",
+        "fitted_on": "val",
+        "description": "Seuil maximisant sensibilité + spécificité − 1 sur la validation."
+      },
+      "evaluation": {
+        "val": {
+          "n_cells": 4467,
+          "n_patients": 30,
+          "positive_rate": 0.5357,
+          "threshold": 0.4092,
+          "metrics": {
+            "tp": 2296,
+            "fp": 59,
+            "tn": 2015,
+            "fn": 97,
+            "accuracy": 0.9651,
+            "sensitivity": 0.9595,
+            "specificity": 0.9716,
+            "precision": 0.9749,
+            "f1": 0.9671,
+            "roc_auc": 0.9923
+          },
+          "roc_curve": {
+            "fpr": [
+              0.0,
+              0.0174,
+              0.0511,
+              0.148,
+              1.0
+            ],
+            "tpr": [
+              0.0,
+              0.9423,
+              0.9691,
+              0.9858,
+              1.0
+            ],
+            "thresholds": [
+              1.0,
+              0.6282,
+              0.251,
+              0.0582,
+              0.0004
+            ]
+          }
+        },
+        "test": {
+          "n_cells": 3355,
+          "n_patients": 30,
+          "positive_rate": 0.3836,
+          "threshold": 0.4092,
+          "metrics": {
+            "tp": 1218,
+            "fp": 68,
+            "tn": 2000,
+            "fn": 69,
+            "accuracy": 0.9592,
+            "sensitivity": 0.9464,
+            "specificity": 0.9671,
+            "precision": 0.9471,
+            "f1": 0.9468,
+            "roc_auc": 0.9898
+          },
+          "roc_curve": {
+            "fpr": [
+              0.0,
+              0.0164,
+              0.0454,
+              0.1567,
+              1.0
+            ],
+            "tpr": [
+              0.0,
+              0.913,
+              0.9549,
+              0.9806,
+              1.0
+            ],
+            "thresholds": [
+              1.0,
+              0.8092,
+              0.2912,
+              0.0463,
+              0.0004
+            ]
+          }
+        }
+      },
+      "importances": {
+        "native": null
+      },
+      "environment": {
+        "python": "3.12.3",
+        "numpy": "2.5.5",
+        "scikit-learn": "1.9.1",
+        "paluscope-core": "2.0.0"
+      },
+      "disclaimer": "Prototype de recherche et de formation. Ne délivre aucun diagnostic clinique, ne prescrit aucun traitement et n'est pas un dispositif médical validé."
+    }
+  }
+}

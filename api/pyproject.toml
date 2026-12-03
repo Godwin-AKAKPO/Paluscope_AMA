@@ -1,0 +1,35 @@
+# =============================================================================
+# paluscope-api — API REST (FastAPI) documentée avec Swagger / OpenAPI
+# =============================================================================
+# Rôle : recevoir des images, appliquer paluscope_core (QC + features) puis un
+# modèle entraîné par paluscope_ml, et renvoyer le résultat en JSON.
+# Documentation interactive générée automatiquement :
+#   http://localhost:8000/docs   (Swagger UI : on peut tester chaque route)
+#   http://localhost:8000/redoc  (ReDoc : lecture plus confortable)
+# =============================================================================
+
+[project]
+name = "paluscope-api"
+version = "0.1.0"
+description = "API d'inférence et de consultation PaluScope"
+requires-python = ">=3.11"
+dependencies = [
+    "paluscope-core",
+    "paluscope-ml",              # pour relire les model cards et charger les modèles
+    "fastapi>=0.115",            # framework web + génération OpenAPI/Swagger
+    "uvicorn[standard]>=0.30",   # serveur ASGI qui exécute l'application
+    "python-multipart>=0.0.9",   # lecture des fichiers envoyés en multipart/form-data
+    "pydantic>=2.7",             # validation et schémas des données
+    "pydantic-settings>=2.3",    # configuration par variables d'environnement
+]
+
+[tool.uv.sources]
+paluscope-core = { workspace = true }
+paluscope-ml = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/paluscope_api"]

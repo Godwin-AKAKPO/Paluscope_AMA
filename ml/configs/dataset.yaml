@@ -1,0 +1,32 @@
+# =============================================================================
+# Construction du dataset tabulaire (commande : make dataset)
+# =============================================================================
+# Lu par paluscope_ml/build_dataset.py. Les chemins relatifs partent de la
+# racine du dépôt.
+
+dataset_id: nih_malaria
+
+# Une entrée par classe : dossier d'images → étiquette numérique.
+# 1 = cellule parasitée (classe "positive"), 0 = cellule non infectée.
+classes:
+  - name: Parasitized
+    dir: data/raw/nih_malaria/Parasitized
+    label: 1
+  - name: Uninfected
+    dir: data/raw/nih_malaria/Uninfected
+    label: 0
+
+# Dossier de sortie : features.parquet + manifest.json
+output_dir: data/processed/nih_malaria
+
+# Découpage par PATIENT (jamais par cellule) — voir paluscope_core/splitting.py
+split:
+  group_column: patient_id
+  seed: 42
+  ratios:
+    train: 0.70
+    val: 0.15
+    test: 0.15
+
+# Nombre de processus parallèles pour l'extraction (null = tous les cœurs).
+workers: null

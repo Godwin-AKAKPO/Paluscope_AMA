@@ -1,0 +1,98 @@
+{
+  "catalog": {
+    "summary": "Dictionnaire (listes raccourcies)",
+    "value": {
+      "feature_version": "2.0.0",
+      "n_features": 78,
+      "families": [
+        {
+          "prefix": "geom_",
+          "family": "Géométrie",
+          "description": "Forme du masque de la cellule : aire, périmètre, circularité 4πA/P², excentricité, solidité, étendue, rapport des axes. En pixels : dépend du grossissement.",
+          "features": [
+            "geom_area",
+            "geom_perimeter",
+            "geom_equivalent_diameter",
+            "…"
+          ]
+        },
+        {
+          "prefix": "color_",
+          "family": "Couleur",
+          "description": "Moyennes et écarts-types RGB, HSV (teinte en moyenne circulaire), L*a*b*, et ratios de canaux, calculés sur la cellule seule.",
+          "features": [
+            "color_r_mean",
+            "color_r_std",
+            "color_g_mean",
+            "…"
+          ]
+        },
+        {
+          "prefix": "hist_",
+          "family": "Histogramme du gris",
+          "description": "Percentiles, écart interquartile, asymétrie et aplatissement de la distribution des intensités de la cellule.",
+          "features": [
+            "hist_gray_p05",
+            "hist_gray_p50",
+            "hist_gray_p95",
+            "…"
+          ]
+        },
+        {
+          "prefix": "glcm_",
+          "family": "Texture GLCM (Haralick)",
+          "description": "Contraste, dissimilarité, homogénéité, énergie et corrélation de la matrice de co-occurrence, moyennés sur 4 directions, distances 1 et 3.",
+          "features": [
+            "glcm_contrast_d1",
+            "glcm_contrast_d3",
+            "glcm_dissimilarity_d1",
+            "…"
+          ]
+        },
+        {
+          "prefix": "lbp_",
+          "family": "Texture LBP",
+          "description": "Histogramme des 10 motifs binaires locaux 'uniform' (P=8, R=1) et son entropie de Shannon.",
+          "features": [
+            "lbp_bin_0",
+            "lbp_bin_1",
+            "lbp_bin_2",
+            "…"
+          ]
+        },
+        {
+          "prefix": "grad_",
+          "family": "Gradients",
+          "description": "Statistiques de la norme du gradient de Sobel à l'intérieur de la cellule (force des contours internes).",
+          "features": [
+            "grad_mag_mean",
+            "grad_mag_std",
+            "grad_mag_p95"
+          ]
+        },
+        {
+          "prefix": "hog_",
+          "family": "HOG",
+          "description": "Part moyenne des contours dans chacune des 8 orientations (image ramenée à 64×64, blocs 2×2 de cellules 16×16).",
+          "features": [
+            "hog_orient_0",
+            "hog_orient_1",
+            "hog_orient_2",
+            "…"
+          ]
+        },
+        {
+          "prefix": "chrom_",
+          "family": "Chromatine",
+          "description": "Taches nettement plus sombres que la médiane du globule (seuil robuste médiane − 3·1.4826·MAD sur L*) : nombre, surface, écarts de clarté et de couleur. Signature directe du parasite.",
+          "features": [
+            "chrom_n_blobs",
+            "chrom_area_ratio",
+            "chrom_largest_ratio",
+            "…"
+          ]
+        }
+      ]
+    }
+  }
+}

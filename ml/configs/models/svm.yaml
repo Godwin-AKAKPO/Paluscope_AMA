@@ -1,0 +1,23 @@
+# =============================================================================
+# Machine à vecteurs de support (SVM) à noyau RBF
+# =============================================================================
+# Cherche la frontière qui sépare les deux classes avec la plus grande marge.
+# Le noyau RBF K(x, x') = exp(−γ‖x − x'‖²) permet une frontière non linéaire.
+#   C : coût des erreurs d'entraînement (grand C ⇒ marge plus étroite)
+#   γ : portée de l'influence d'un exemple (grand γ ⇒ frontière plus sinueuse)
+
+name: svm
+display_name: SVM (noyau RBF)
+estimator: svm
+scale: true
+fixed_params:
+  kernel: rbf
+param_grid:
+  C: [0.3, 1.0, 3.0, 10.0]
+  gamma: [0.003, 0.01, 0.03]
+search_max_samples: 8000
+# Le SVM ne produit pas de probabilité par nature. Pour le modèle FINAL, on
+# active la calibration de Platt (sigmoïde ajustée par validation croisée
+# interne) afin que l'API renvoie une probabilité. Coûteux : réservé au final.
+final_params:
+  probability: true

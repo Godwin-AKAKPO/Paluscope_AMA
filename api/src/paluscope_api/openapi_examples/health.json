@@ -1,0 +1,22 @@
+{
+  "ok": {
+    "summary": "Service opérationnel",
+    "value": {
+      "status": "ok",
+      "api_version": "0.1.0",
+      "feature_version": "2.0.0",
+      "models_available": 6,
+      "default_model_id": "gradient_boosting-20261129_135559"
+    }
+  },
+  "degraded": {
+    "summary": "Aucun modèle entraîné",
+    "value": {
+      "status": "degraded",
+      "api_version": "0.1.0",
+      "feature_version": "2.0.0",
+      "models_available": 0,
+      "default_model_id": null
+    }
+  }
+}

@@ -1,0 +1,21 @@
+# =============================================================================
+# K plus proches voisins (KNN)
+# =============================================================================
+# Pour classer une cellule, on cherche les k cellules d'entraînement les plus
+# proches (distance euclidienne dans l'espace des features) et on vote.
+# Aucun "apprentissage" à proprement parler : le modèle mémorise le train.
+# Standardisation indispensable : sinon une feature en milliers (aire en px)
+# écraserait une feature entre 0 et 1 dans le calcul de distance.
+
+name: knn
+display_name: K plus proches voisins
+estimator: knn
+scale: true
+fixed_params: {}
+param_grid:
+  n_neighbors: [5, 15, 31, 51]
+  # uniform : chaque voisin vote pareil ; distance : les plus proches pèsent plus
+  weights: [uniform, distance]
+# La recherche d'hyperparamètres est faite sur un sous-échantillon (temps de
+# calcul) ; le modèle final est ensuite entraîné sur TOUT le train.
+search_max_samples: 8000

@@ -1,0 +1,16 @@
+# =============================================================================
+# Arbre de décision
+# =============================================================================
+# Suite de questions "feature ≤ seuil ?" apprises pour séparer au mieux les
+# classes (critère de Gini). Lisible par un humain s'il est peu profond.
+#   max_depth        : profondeur maximale (limite le sur-apprentissage)
+#   min_samples_leaf : nombre minimal de cellules dans une feuille
+
+name: decision_tree
+display_name: Arbre de décision
+estimator: decision_tree
+scale: false                # un arbre compare des seuils : l'échelle n'a aucun effet
+fixed_params: {}
+param_grid:
+  max_depth: [3, 5, 8, 12, null]   # null = pas de limite
+  min_samples_leaf: [1, 10, 50]

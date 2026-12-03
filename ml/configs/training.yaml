@@ -1,0 +1,38 @@
+# =============================================================================
+# Entraînement des modèles (commande : make train)
+# =============================================================================
+# Lu par paluscope_ml/train.py.
+
+# Dataset produit par `make dataset`
+dataset_dir: data/processed/nih_malaria
+
+# Où enregistrer les modèles et le résumé du run
+artifacts_dir: artifacts
+
+# Modèles à entraîner (un fichier de configuration par modèle)
+models:
+  - ml/configs/models/logreg.yaml
+  - ml/configs/models/knn.yaml
+  - ml/configs/models/svm.yaml
+  - ml/configs/models/tree.yaml
+  - ml/configs/models/rf.yaml
+  - ml/configs/models/gb.yaml
+
+# Recherche d'hyperparamètres par validation croisée GROUPÉE PAR PATIENT
+cross_validation:
+  n_splits: 5          # 5 plis : chaque pli de validation = ~1/5 des patients de train
+  scoring: roc_auc     # critère de comparaison des hyperparamètres
+
+# Choix du seuil de décision sur la partition de VALIDATION
+#   youden : maximise sensibilité + spécificité − 1
+threshold_method: youden
+
+# Critère de choix du champion, mesuré sur la VALIDATION (jamais sur le test)
+champion_metric: roc_auc
+
+# Affichage de la progression de la validation croisée :
+#   0 = rien · 1 = un résumé par modèle · 2 = une ligne par entraînement (recommandé)
+verbose: 2
+
+seed: 42
+n_jobs: -1             # -1 = tous les cœurs du processeur

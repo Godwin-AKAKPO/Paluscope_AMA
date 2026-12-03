@@ -1,0 +1,24 @@
+# =============================================================================
+# Gradient Boosting (version "histogramme" de scikit-learn)
+# =============================================================================
+# Construit les arbres L'UN APRÈS L'AUTRE : chaque nouvel arbre corrige les
+# erreurs (le gradient de la perte) des arbres précédents.
+# HistGradientBoostingClassifier applique le même principe que
+# GradientBoostingClassifier, mais regroupe d'abord chaque feature en 255
+# intervalles : bien plus rapide sur des dizaines de milliers d'exemples.
+#   learning_rate  : contribution de chaque arbre (petit ⇒ plus prudent)
+#   max_iter       : nombre d'arbres
+#   max_leaf_nodes : complexité de chaque arbre
+
+name: gradient_boosting
+display_name: Gradient Boosting
+estimator: gradient_boosting
+scale: false
+fixed_params:
+  # Désactivé : l'arrêt anticipé tirerait au hasard des CELLULES (et non des
+  # patients) pour sa validation interne, ce qui réintroduirait une fuite.
+  early_stopping: false
+param_grid:
+  learning_rate: [0.05, 0.1]
+  max_iter: [200, 400]
+  max_leaf_nodes: [15, 31]
