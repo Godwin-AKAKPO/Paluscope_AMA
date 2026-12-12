@@ -6,8 +6,8 @@
 //     (+ pousse vers « parasitée », − vers « saine »).
 // Gradient Boosting (HistGradientBoosting), KNN et SVM n'en ont pas : l'API renvoie null.
 //
-// Pour la régression logistique, les barres partent de 0 vers la droite (bleu, +)
-// ou vers la gauche (rouge, −). Le signe est aussi écrit, la couleur n'est pas seule.
+// Pour la régression logistique, les barres partent de 0 vers la droite (carmin, +)
+// ou vers la gauche (ardoise, −). Le signe est aussi écrit, la couleur n'est pas seule.
 import { useRef, useState } from "react";
 import type { ModelCard } from "../api/client";
 import { fmt } from "../lib/format";

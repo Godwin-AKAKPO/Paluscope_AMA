@@ -2,7 +2,7 @@
 // Source : GET /datasets/nih_malaria (le manifest écrit par `make dataset`).
 import { useRef, useState } from "react";
 import { useDataset } from "../api/hooks";
-import { Card, Loading, Status, Tooltip, TooltipRow } from "../components/ui";
+import { Card, Comment, Loading, Status, Tooltip, TooltipRow } from "../components/ui";
 import { int, pct } from "../lib/format";
 import { linear } from "../lib/scale";
 
@@ -124,6 +124,12 @@ export function DataPage() {
           varie donc d'une partition à l'autre (38 % dans le test). La précision et le F1 en
           dépendent ; la sensibilité, la spécificité et le ROC-AUC non.
         </p>
+        <Comment>
+          Les trois groupes servent dans cet ordre : le <b>train</b> pour apprendre, la{" "}
+          <b>validation</b> pour fixer le seuil et choisir le meilleur modèle, et le <b>test</b> en
+          dernier, pour mesurer sans rien décider. Comme aucun patient n'est partagé, le test mesure
+          vraiment la performance sur des patients jamais vus.
+        </Comment>
       </Card>
 
       <Card title="Contrôle qualité par classe" subtitle="Si le contrôle qualité signalait surtout une classe, il deviendrait un indice de l'étiquette. Ce n'est pas le cas.">
@@ -142,6 +148,11 @@ export function DataPage() {
             </tbody>
           </table>
         </div>
+        <Comment>
+          Les avertissements sont rares et touchent les deux classes : la qualité d'image n'est pas
+          liée à l'étiquette. Le modèle ne peut donc pas s'appuyer sur la qualité de l'image à la
+          place du parasite.
+        </Comment>
       </Card>
     </>
   );

@@ -91,3 +91,12 @@ export function Status(props: { kind: "good" | "warning" | "critical"; children:
     </span>
   );
 }
+
+/** Court commentaire sous un graphique : ce qu'il faut en retenir. */
+export function Comment({ children, label = "À retenir" }: { children: ReactNode; label?: string }) {
+  return (
+    <div className="chart-comment">
+      <b>{label} :</b> {children}
+    </div>
+  );
+}

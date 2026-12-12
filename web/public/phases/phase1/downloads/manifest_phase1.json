@@ -1,0 +1,139 @@
+{
+  "run_id": "run_20261110_152803_eed7bd",
+  "pipeline_version": "1.0.0",
+  "start_time_utc": "2026-11-10T15:28:03.489450+00:00",
+  "end_time_utc": "2026-11-10T15:28:36.954299+00:00",
+  "environment": {
+    "python": "3.12.3",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "pyarrow": "26.0.0",
+    "scipy": "1.18.1",
+    "scikit-image": "0.26.0",
+    "opencv": "5.0.0",
+    "streamlit": "1.66.1",
+    "pyyaml": "6.0.3"
+  },
+  "config": {
+    "pipeline": {
+      "name": "PaluScope_Phase1_Pipeline",
+      "version": "1.0.0",
+      "random_seed": 42,
+      "log_level": "INFO"
+    },
+    "storage": {
+      "raw_dir": "Phase_1/data/raw",
+      "cleaned_dir": "Phase_1/data/cleaned",
+      "normalized_dir": "Phase_1/data/normalized",
+      "patches_dir": "Phase_1/data/patches",
+      "processed_dir": "Phase_1/data/processed",
+      "outputs_dir": "Phase_1/outputs"
+    },
+    "ingestion": {
+      "supported_extensions": [
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".tiff",
+        ".tif",
+        ".bmp"
+      ],
+      "hash_algorithm": "sha256"
+    },
+    "cleaning": {
+      "sharpness_min_acceptable": 100.0,
+      "sharpness_min_warning": 40.0,
+      "contrast_michelson_min": 0.2,
+      "pct_overexposed_max": 5.0,
+      "pct_underexposed_max": 20.0,
+      "brightness_min": 0.15,
+      "brightness_max": 0.85
+    },
+    "normalization": {
+      "method": "channel_stats",
+      "target_space": "LAB"
+    },
+    "patching": {
+      "patch_size": 128,
+      "stride": 64,
+      "min_cell_area_ratio": 0.1
+    },
+    "candidates": {
+      "hue_magenta_min": 0.65,
+      "saturation_delta": 0.04,
+      "value_background_max": 0.15,
+      "min_area": 12,
+      "max_area_fraction": 0.15
+    },
+    "features": {
+      "compute_geometric": true,
+      "compute_colorimetric": true,
+      "compute_histogram": true,
+      "compute_texture_glcm": true,
+      "compute_texture_lbp": true,
+      "compute_hog": true,
+      "compute_local_stats": true,
+      "glcm": {
+        "distances": [
+          1,
+          3
+        ],
+        "angles": [
+          0,
+          0.78539816339,
+          1.57079632679,
+          2.35619449019
+        ]
+      },
+      "lbp": {
+        "points": 8,
+        "radius": 1,
+        "method": "uniform"
+      },
+      "hog": {
+        "orientations": 8,
+        "pixels_per_cell": [
+          16,
+          16
+        ],
+        "cells_per_block": [
+          1,
+          1
+        ]
+      }
+    },
+    "splitting": {
+      "train_ratio": 0.7,
+      "val_ratio": 0.15,
+      "test_ratio": 0.15,
+      "group_strategy": "patient_id",
+      "random_seed": 42
+    }
+  },
+  "summary": {
+    "total_images_ingested": 200,
+    "acceptable_images": 200,
+    "rejected_images": 0,
+    "total_patches_extracted": 648,
+    "total_candidates_detected": 1281,
+    "total_features_rows": 1929
+  },
+  "split_report": {
+    "total_images": 200,
+    "train_count": 140,
+    "val_count": 30,
+    "test_count": 30,
+    "grouping_strategy": "image_id",
+    "limitation_warning": "AVERTISSEMENT : S\u00e9paration effectu\u00e9e au niveau Image_ID car Patient_ID et Slide_ID sont absents du dataset. Risque de corr\u00e9lation intra-patient non contr\u00f4l\u00e9.",
+    "data_leakage_detected": false,
+    "leaked_groups": []
+  },
+  "artifacts": {
+    "features_parquet": "/home/godwin/Bureau/Rangee/PaluScope/Phase_1/Phase_1/outputs/features/features_run_20261110_152803_eed7bd.parquet",
+    "features_csv": "/home/godwin/Bureau/Rangee/PaluScope/Phase_1/Phase_1/outputs/features/features_run_20261110_152803_eed7bd.csv",
+    "registry_json": "/home/godwin/Bureau/Rangee/PaluScope/Phase_1/Phase_1/outputs/registry/registry_run_20261110_152803_eed7bd.json",
+    "registry_csv": "/home/godwin/Bureau/Rangee/PaluScope/Phase_1/Phase_1/outputs/registry/registry_run_20261110_152803_eed7bd.csv",
+    "splits_csv": "/home/godwin/Bureau/Rangee/PaluScope/Phase_1/Phase_1/outputs/splits/splits_run_20261110_152803_eed7bd.csv",
+    "log_file": "/home/godwin/Bureau/Rangee/PaluScope/Phase_1/Phase_1/outputs/logs/run_20261110_152803_eed7bd.log"
+  }
+}

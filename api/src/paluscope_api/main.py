@@ -22,7 +22,7 @@ from fastapi.responses import RedirectResponse
 from . import __version__
 from .core.config import Settings, get_settings
 from .core.errors import register_error_handlers
-from .routers import catalog, models, predictions, quality, system
+from .routers import catalog, models, phase0, predictions, quality, system
 from .services.model_registry import ModelRegistry
 
 API_PREFIX = "/api/v1"  # le "v1" permettra de faire évoluer l'API sans casser les clients
@@ -111,6 +111,11 @@ TAGS_METADATA = [
         "description": "Registre des datasets (provenance, licences, split "
         "par patient) et dictionnaire des features.",
     },
+    {
+        "name": "Phase 0",
+        "description": "Démo de la Phase 0 (vision classique, sans modèle) : "
+        "seuillages, HSV, zones candidates et fiche de lecture d'une image.",
+    },
 ]
 
 
@@ -167,7 +172,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
 
     register_error_handlers(app)
-    for module in (system, quality, predictions, models, catalog):
+    for module in (system, quality, predictions, models, catalog, phase0):
         app.include_router(module.router, prefix=API_PREFIX)
 
     @app.get("/", include_in_schema=False)
