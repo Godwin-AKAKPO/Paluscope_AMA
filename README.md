@@ -53,8 +53,8 @@ chaque terminal.
 
 ### Cas 2 : première installation (après un `git clone`)
 
-Les images et les modèles ne sont **pas versionnés** (trop volumineux). Il faut les
-reconstruire une fois, dans cet ordre :
+Les images et les modèles ne sont **pas versionnés** (trop volumineux). Ils sont
+téléchargés et reconstruits une fois, dans cet ordre :
 
 ```bash
 # 1. Récupérer le code
@@ -68,17 +68,26 @@ make install
 make web-install
 ```
 
-**4. Placer les images NIH** dans `data/raw/nih_malaria/`, avec les sous-dossiers
-`Parasitized/` et `Uninfected/`. Le lien de téléchargement est dans
-[data/README.md](data/README.md).
-
 ```bash
-# 5. Construire le dataset de features (27 558 images, ~5 min)
+# 4. Télécharger les images et construire le dataset de features (~5 min de calcul)
 make dataset
 
-# 6. Entraîner et comparer les 6 modèles (~15 min)
+# 5. Entraîner et comparer les 6 modèles (~15 min)
 make train
 ```
+
+`make dataset` télécharge d'abord les 27 558 images NIH (environ 350 Mo) si elles ne sont
+pas déjà dans `data/raw/nih_malaria/`, et les range au bon endroit :
+
+- d'abord **Kaggle** (dataset `iarunava/cell-images-for-detecting-malaria`, bibliothèque
+  `kagglehub`). Kaggle demande des identifiants : un fichier `~/.kaggle/kaggle.json`, ou les
+  variables `KAGGLE_USERNAME` et `KAGGLE_KEY` ;
+- sans identifiants, ou si Kaggle échoue, le script passe **automatiquement** à l'archive
+  officielle de la **NLM** (lien public, aucun compte, 353 Mo).
+
+Si les images sont déjà présentes, rien n'est retéléchargé. Le téléchargement seul se lance
+avec `make data-download`. Sans connexion, on peut aussi les placer à la main : voir
+[data/README.md](data/README.md).
 
 Ensuite, lancer le projet comme dans le **cas 1** (`make api` puis `make web`).
 
@@ -109,6 +118,7 @@ Ensuite, lancer le projet comme dans le **cas 1** (`make api` puis `make web`).
 | `address already in use` au lancement | Le port 8000 ou 5173 est déjà pris (projet déjà lancé ?) | Fermer l'autre terminal, ou `lsof -i :8000` pour trouver le processus |
 | `make web` : erreur `vite: not found` | Dépendances web non installées | `make web-install` |
 | La page Données est vide | Dataset non construit | `make dataset` |
+| `make dataset` : « Téléchargement impossible » | Pas de connexion, ou Kaggle et la NLM injoignables | Réessayer, ou placer les images à la main (voir `data/README.md`) |
 
 ### Les autres commandes
 
