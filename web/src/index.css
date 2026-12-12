@@ -1,0 +1,111 @@
+/* =============================================================================
+   Feuille d'entrée : tableau de bord (styles.css) + landing page (Tailwind)
+   =============================================================================
+   Les deux interfaces partagent la même application. Pour qu'elles ne se gênent pas :
+
+   - on n'importe PAS la feuille de réinitialisation de Tailwind (« preflight ») :
+     le tableau de bord garde exactement son apparence ;
+   - styles.css est rangé dans la couche « dashboard », placée AVANT les utilitaires
+     Tailwind : une classe Tailwind l'emporte toujours sur une règle du tableau de bord ;
+   - la couche « landing » remet à zéro, uniquement sous .landing, ce dont la landing
+     a besoin (listes, boutons, liens, images).
+   ========================================================================== */
+
+@layer theme, dashboard, landing, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "./styles.css" layer(dashboard);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@import "@fontsource-variable/inter";
+/* Couple typographique repris de haulify360.com : Plus Jakarta Sans pour les titres,
+   Inter pour le texte courant. */
+@import "@fontsource-variable/plus-jakarta-sans";
+
+/* Palette restreinte : blanc cassé, quasi-noir, une seule couleur d'accent (carmin). */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #faf8f5;
+  --color-paper-2: #f3efea;
+  --color-ink: #141414;
+  --color-ink-soft: #3d3d3d;
+  --color-muted: #646464;
+  --color-line: #e6e0d9;
+  --color-carmin: #9e1b32;
+  --color-carmin-dark: #7d1527;
+  --color-carmin-soft: #f6e8ea;
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer landing {
+  html {
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  .landing {
+    font-family: var(--font-sans);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  .landing main {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    display: block;
+  }
+  .landing h1,
+  .landing h2,
+  .landing h3,
+  .landing h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.1;
+  }
+  .landing dl,
+  .landing dd,
+  .landing figure {
+    margin: 0;
+  }
+  .landing ul,
+  .landing ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .landing a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .landing button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  .landing img,
+  .landing svg {
+    display: block;
+    max-width: 100%;
+  }
+  .landing :focus-visible {
+    outline: 2px solid var(--color-carmin);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  /* Les ancres ne passent pas sous la barre de navigation fixe. */
+  .landing section[id] {
+    scroll-margin-top: 72px;
+  }
+}

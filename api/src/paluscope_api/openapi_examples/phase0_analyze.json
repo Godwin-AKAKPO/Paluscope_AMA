@@ -1,0 +1,119 @@
+{
+  "parasitee": {
+    "summary": "Cellule d'exemple « parasitée » (seuil manuel 0,45)",
+    "value": {
+      "source": "parasitized_cell_162.png",
+      "shape": [
+        148,
+        142,
+        3
+      ],
+      "dtype": "uint8",
+      "threshold_manual": 0.45,
+      "threshold_otsu": 0.3373942899816176,
+      "images": {
+        "rgb": "data:image/png;base64,iVBORw0KGgoAAAANSU…",
+        "gray": "data:image/png;base64,iVBORw0KGgoAAAANSU…",
+        "manual": "data:image/png;base64,iVBORw0KGgoAAAANSU…",
+        "otsu": "data:image/png;base64,iVBORw0KGgoAAAANSU…",
+        "hue": "data:image/png;base64,iVBORw0KGgoAAAANSU…",
+        "saturation": "data:image/png;base64,iVBORw0KGgoAAAANSU…",
+        "value": "data:image/png;base64,iVBORw0KGgoAAAANSU…",
+        "cell": "data:image/png;base64,iVBORw0KGgoAAAANSU…",
+        "color": "data:image/png;base64,iVBORw0KGgoAAAANSU…",
+        "mask": "data:image/png;base64,iVBORw0KGgoAAAANSU…",
+        "overlay": "data:image/png;base64,iVBORw0KGgoAAAANSU…"
+      },
+      "histogram": {
+        "counts": [
+          5283,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          "…"
+        ],
+        "edges": [
+          0.0,
+          0.015625,
+          0.03125,
+          0.046875,
+          0.0625,
+          0.078125,
+          0.09375,
+          0.109375,
+          0.125,
+          "…"
+        ]
+      },
+      "report": {
+        "timestamp_utc": "2026-12-09T16:36:11.954677+00:00",
+        "source": "parasitized_cell_162.png",
+        "disclaimer": "Prototype de recherche PaluScope — pas un diagnostic clinique.",
+        "quality": {
+          "shape": [
+            148,
+            142,
+            3
+          ],
+          "mean": 0.5021937559431844,
+          "variance": 0.08599693749957481,
+          "std": 0.29325234440593106,
+          "michelson": 0.9999999866277561,
+          "sharpness_laplacian": 2010.3298846622595,
+          "pct_overexposed": 0.0,
+          "pct_underexposed": 25.137990102778833
+        },
+        "candidates": {
+          "n_candidates": 2,
+          "mask_area_px": 1296
+        },
+        "interpretations": [
+          {
+            "Indicateur": "Luminosité",
+            "Valeur": "0.50 sur 1",
+            "En clair": "La luminosité est moyenne : ni trop sombre, ni trop blanche."
+          },
+          {
+            "Indicateur": "Contraste",
+            "Valeur": "1.00 sur 1",
+            "En clair": "Grand écart entre le plus sombre et le plus clair. Sur une cellule détourée, le fond noir fait souvent monter ce chiffre, même si l'intérieur du globule est assez uniforme."
+          },
+          {
+            "Indicateur": "Variation des gris",
+            "Valeur": "0.29",
+            "En clair": "Les pixels couvrent des gris très différents. L'image a du relief."
+          },
+          {
+            "Indicateur": "Netteté",
+            "Valeur": "2010",
+            "En clair": "Plus ce nombre est élevé, plus les contours sont francs et l'image nette. Plus il est bas, plus l'image est floue, souvent à cause de la mise au point. Il n'y a pas encore de seuil « trop flou, à refaire »."
+          },
+          {
+            "Indicateur": "Zones presque blanches",
+            "Valeur": "0.0 %",
+            "En clair": "Presque aucun pixel n'est blanc pur. La lumière ne grille pas l'image."
+          },
+          {
+            "Indicateur": "Zones presque noires",
+            "Valeur": "25.1 %",
+            "En clair": "Beaucoup de pixels sont presque noirs. Sur les cellules du jeu NIH, ce chiffre vient souvent du fond noir autour du globule, pas forcément d'une photo trop sombre."
+          },
+          {
+            "Indicateur": "Taches repérées",
+            "Valeur": "2",
+            "En clair": "2 taches plus magenta que le reste de la cellule ont été encadrées. Ce sont des zones à regarder, pas un nombre de parasites."
+          },
+          {
+            "Indicateur": "Surface des taches",
+            "Valeur": "1296 pixels",
+            "En clair": "C'est la surface totale des taches encadrées. Plus le nombre est grand, plus la zone marquée est étendue."
+          }
+        ]
+      }
+    }
+  }
+}

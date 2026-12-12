@@ -7,7 +7,7 @@
 import { useEffect, useState } from "react";
 import { ApiError, type CellAnalysis } from "../api/client";
 import { useModels, usePredictCell } from "../api/hooks";
-import { Card, Status } from "../components/ui";
+import { Card, Comment, Status } from "../components/ui";
 import { fmt, pct } from "../lib/format";
 import { linear } from "../lib/scale";
 
@@ -64,7 +64,14 @@ function Result({ r }: { r: CellAnalysis }) {
           )}
         </div>
         {pred.probability_parasitized != null && (
-          <ProbabilityBar p={pred.probability_parasitized} threshold={pred.threshold} />
+          <>
+            <ProbabilityBar p={pred.probability_parasitized} threshold={pred.threshold} />
+            <Comment label="Lecture">
+              La barre place le score du modèle entre 0 et 1. Le trait vertical est le seuil{" "}
+              {fmt(pred.threshold)}, fixé sur la validation : au-dessus, la cellule est déclarée
+              parasitée. Plus le score est loin du seuil, plus la décision est nette.
+            </Comment>
+          </>
         )}
         {r.warnings.length > 0 && (
           <div>

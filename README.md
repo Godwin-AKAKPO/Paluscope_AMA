@@ -1,8 +1,9 @@
-# PaluScope API — Phase 2 : apprentissage supervisé
+# PaluScope : aide à la lecture de frottis sanguins (paludisme)
 
 Projet AMA · PIIA Cohorte 2 (Machine Learning). Chaîne de vision et d'apprentissage
 **explicable** pour l'assistance à la lecture de frottis sanguins (paludisme,
-*P. falciparum*), exposée sous forme d'**API REST documentée avec Swagger**.
+*P. falciparum*), exposée sous forme d'**API REST documentée avec Swagger** et d'une
+**interface web** qui présente les Phases 0, 1 et 2.
 
 > **Avertissement médical.** PaluScope est un prototype de recherche, de formation et
 > d'assistance à la lecture. Il ne délivre **aucun diagnostic clinique**, ne prescrit aucun
@@ -12,24 +13,110 @@ Projet AMA · PIIA Cohorte 2 (Machine Learning). Chaîne de vision et d'apprenti
 Image d'une cellule → contrôle qualité → features explicites → classifieur → parasite suspecté ?
 ```
 
-## Démarrage rapide
+Le projet a deux parties, qui tournent en même temps :
 
-Prérequis : Python 3.11+ et [uv](https://docs.astral.sh/uv/).
+| Partie | Rôle | Adresse |
+|---|---|---|
+| **API** (Python, FastAPI) | Calculs : contrôle qualité, features, prédictions, résultats des modèles | <http://localhost:8000/docs> |
+| **Interface web** (React) | Page d'accueil et tableau de bord des Phases 0, 1 et 2 | <http://localhost:5173> |
+
+## Démarrer le projet
+
+### Prérequis
+
+| Outil | Version | Vérifier avec |
+|---|---|---|
+| Python | 3.11 ou plus | `python3 --version` |
+| [uv](https://docs.astral.sh/uv/) (gestionnaire Python) | récent | `uv --version` |
+| Node.js | 20 ou plus | `node -v` |
+| make | — | `make --version` |
+
+Installer uv s'il manque : `curl -LsSf https://astral.sh/uv/install.sh | sh`
+
+### Cas 1 : la machine est déjà prête (lancement quotidien)
+
+Si les modèles sont déjà entraînés (dossier `artifacts/models/`) et les dépendances
+installées, il suffit d'ouvrir **deux terminaux** à la racine du dépôt :
 
 ```bash
-make install         # crée .venv et installe tout
-make dataset         # 27 558 images NIH → data/processed/nih_malaria/ (~5 min, 4 cœurs)
-make train           # entraîne et compare les 6 modèles (~15 min)
-make api             # http://localhost:8000/docs
-make test            # tous les tests
-
-# Interface web (Node.js 20+), dans un second terminal, l'API étant lancée :
-make web-install     # une seule fois
-make web             # http://localhost:5173
+# Terminal 1 : l'API
+make api
 ```
 
-Les images doivent d'abord être placées dans `data/raw/nih_malaria/` (voir
-[data/README.md](data/README.md)).
+```bash
+# Terminal 2 : l'interface web
+make web
+```
+
+Puis ouvrir <http://localhost:5173> dans le navigateur. Pour tout arrêter : `Ctrl+C` dans
+chaque terminal.
+
+### Cas 2 : première installation (après un `git clone`)
+
+Les images et les modèles ne sont **pas versionnés** (trop volumineux). Il faut les
+reconstruire une fois, dans cet ordre :
+
+```bash
+# 1. Récupérer le code
+git clone https://github.com/Godwin-AKAKPO/Paluscope_AMA.git
+cd Paluscope_AMA
+
+# 2. Installer les dépendances Python (crée le dossier .venv)
+make install
+
+# 3. Installer les dépendances de l'interface web (~90 Mo dans web/node_modules)
+make web-install
+```
+
+**4. Placer les images NIH** dans `data/raw/nih_malaria/`, avec les sous-dossiers
+`Parasitized/` et `Uninfected/`. Le lien de téléchargement est dans
+[data/README.md](data/README.md).
+
+```bash
+# 5. Construire le dataset de features (27 558 images, ~5 min)
+make dataset
+
+# 6. Entraîner et comparer les 6 modèles (~15 min)
+make train
+```
+
+Ensuite, lancer le projet comme dans le **cas 1** (`make api` puis `make web`).
+
+> Pour un essai rapide, `make dataset-quick` utilise seulement 300 images par classe. Les
+> résultats ne sont alors pas ceux du rapport.
+
+### Vérifier que tout fonctionne
+
+1. <http://localhost:8000/docs> affiche la documentation Swagger de l'API.
+2. <http://localhost:5173> affiche la page d'accueil ; le bouton vers le tableau de bord
+   mène à <http://localhost:5173/projet>.
+3. En haut du tableau de bord, le badge indique **« API connectée · 6 modèles »**.
+
+### Les adresses utiles
+
+| Adresse | Contenu |
+|---|---|
+| <http://localhost:5173/> | Page d'accueil (présentation du projet) |
+| <http://localhost:5173/projet> | Tableau de bord : Phase 0, Phase 1, Phase 2 (Données, Résultats des modèles, Analyser une cellule) |
+| <http://localhost:8000/docs> | Documentation interactive de l'API (Swagger) |
+
+### En cas de problème
+
+| Symptôme | Cause probable | Solution |
+|---|---|---|
+| Badge « API injoignable » dans le tableau de bord | L'API n'est pas lancée | `make api` dans un autre terminal |
+| Le badge indique « 0 modèles », ou l'API renvoie `NO_MODEL_AVAILABLE` | Modèles non entraînés | `make dataset` puis `make train` |
+| `address already in use` au lancement | Le port 8000 ou 5173 est déjà pris (projet déjà lancé ?) | Fermer l'autre terminal, ou `lsof -i :8000` pour trouver le processus |
+| `make web` : erreur `vite: not found` | Dépendances web non installées | `make web-install` |
+| La page Données est vide | Dataset non construit | `make dataset` |
+
+### Les autres commandes
+
+```bash
+make help            # liste toutes les commandes
+make test            # lance tous les tests (core, ml, api)
+make lint            # vérifie le style du code
+```
 
 ## Structure du dépôt — rôle de chaque fichier
 
@@ -90,7 +177,9 @@ PaluScope-API/
 │   │   │   ├── quality.py            POST /quality
 │   │   │   ├── predictions.py        POST /predictions/cell, /predictions/batch
 │   │   │   ├── models.py             GET  /models, /models/{id} ; POST /models/reload
-│   │   │   └── catalog.py            GET  /datasets, /datasets/{id}, /features
+│   │   │   ├── catalog.py            GET  /datasets, /datasets/{id}, /features
+│   │   │   └── phase0.py             POST /phase0/analyze (démo de vision classique de la Phase 0)
+│   │   ├── phase0/                   code Python d'origine de la Phase 0, recopié sans modification
 │   │   ├── schemas/                  format EXACT de chaque réponse (Pydantic → Swagger)
 │   │   └── services/
 │   │       ├── images.py             lecture sécurisée des fichiers (taille, décodage réel)
@@ -98,8 +187,13 @@ PaluScope-API/
 │   │       └── analysis.py           la chaîne complète pour une cellule + règles de décision
 │   └── tests/                        toutes les routes, cas normaux et cas d'erreur
 │
-├── web/                              ── INTERFACE WEB (React) — voir web/README.md
-│   └── src/                          pages Résultats, Données, Analyser ; graphiques SVG
+├── web/                              ── INTERFACE WEB (React + Vite) — voir web/README.md
+│   ├── src/components/landing/       page d'accueil (/)
+│   ├── src/phases/                   tableau de bord : navigation par phase, Phases 0 et 1
+│   ├── src/pages/                    Phase 2 : Données, Résultats des modèles, Analyser une cellule
+│   ├── src/data/content.ts           tous les textes de la page d'accueil
+│   ├── public/phases/                données et images statiques des Phases 0 et 1
+│   └── scripts/export_phases.py      régénère public/phases/ depuis le dépôt PaluScope
 │
 ├── data/            (non versionné)  images brutes et dataset construit — voir data/README.md
 ├── artifacts/       (non versionné)  modèles entraînés — voir artifacts/README.md
@@ -107,7 +201,8 @@ PaluScope-API/
     ├── architecture.md               schéma d'ensemble, choix techniques justifiés, limites
     ├── api.md                        guide d'utilisation de l'API (curl, Python, erreurs)
     ├── comprendre/                   une fiche par étape pour comprendre la Phase 2
-    └── experiments/                  un compte rendu par expérience (alimente le rapport)
+    ├── experiments/                  un compte rendu par expérience (alimente le rapport)
+    └── rapport/                      rapport PDF des Phases 0, 1 et 2
 ```
 
 Comment les morceaux s'articulent, et pourquoi : [docs/architecture.md](docs/architecture.md).
@@ -119,9 +214,12 @@ Comment les morceaux s'articulent, et pourquoi : [docs/architecture.md](docs/arc
 | Données | NIH : 27 558 cellules, 200 patients (150 infectés, 50 sains) |
 | Split | **Par patient** (70/15/15), stratifié infectés/sains, contrôle anti-fuite |
 | Hyperparamètres | `GroupKFold` à 5 plis **par patient** sur le train, critère ROC-AUC |
-| Seuil de décision | Indice de Youden, calculé sur la **validation** |
-| Choix du champion | Meilleur ROC-AUC sur la **validation** |
-| Résultats rapportés | Sur le **test** (patients jamais vus) : précision, sensibilité, spécificité, F1, ROC-AUC, matrice de confusion |
+| Choix du champion | Meilleur ROC-AUC sur la **validation** (30 patients, 4 467 cellules) |
+| Seuil de décision | Indice de Youden, calculé sur la **validation** pour le modèle retenu |
+| Résultats rapportés | Sur le **test**, en dernier (30 patients jamais vus, 3 355 cellules) : précision, sensibilité, spécificité, F1, ROC-AUC, matrice de confusion |
+
+Ordre d'utilisation des données : **entraînement → validation → test**. Le test
+n'intervient dans aucune décision.
 
 ### Résultats actuels (test : 30 patients jamais vus)
 

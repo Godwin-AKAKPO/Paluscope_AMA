@@ -3,7 +3,7 @@
 // Les couleurs sont des variables CSS (--series-1…6, voir styles.css), avec des
 // valeurs distinctes en mode clair et sombre, vérifiées pour les daltonismes.
 
-const ORDER = [
+export const ORDER = [
   "gradient_boosting",
   "random_forest",
   "logistic_regression",

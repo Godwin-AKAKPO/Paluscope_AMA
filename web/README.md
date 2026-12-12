@@ -9,7 +9,8 @@ une image. Elle ne calcule rien elle-même : tout vient de l'API (`/api/v1/...`)
 
 ## Lancer
 
-Il faut Node.js 20 ou plus récent.
+La procédure complète (première installation comprise) est dans le
+[README principal](../README.md#démarrer-le-projet). Il faut Node.js 20 ou plus récent.
 
 ```bash
 make api           # terminal 1 : l'API sur http://localhost:8000
@@ -21,13 +22,55 @@ En développement, Vite renvoie les appels `/api/...` vers `localhost:8000` (voi
 `vite.config.ts`). Pour le navigateur, interface et API ont la même adresse : aucun réglage
 CORS n'est nécessaire.
 
-## Les trois pages
+## La landing page (`/`)
+
+L'application a deux routes :
+
+| Adresse | Contenu |
+|---|---|
+| `/` | La **landing page** publique de PaluScope : problème, approche, phases, données, technologies, équipe. Elle fonctionne sans l'API. |
+| `/projet` | Le **tableau de bord** décrit ci-dessous (résultats, données, analyse d'une cellule). |
+
+### Le tableau de bord par phase (`/projet`)
+
+Une barre verticale à gauche permet d'avancer de phase en phase (boutons « Précédent / Suivant »
+en bas de chaque page) :
+
+| Phase | Pages | D'où viennent les données |
+|---|---|---|
+| **0** · Vision classique | Lecture d'un frottis (`#phase0`) : la démo Streamlit V0 reproduite | Calcul à la demande par l'API, `POST /api/v1/phase0/analyze`, avec le code Python d'origine de la Phase 0 recopié sans modification dans `api/src/paluscope_api/phase0/` |
+| **1** · Données et features | Les 6 étapes de l'app Streamlit Phase 1 (`#p1-images` … `#p1-dataset`) | Fichiers statiques de `public/phases/phase1/`, produits par `scripts/export_phases.py` |
+| **2** · ML supervisé | Données, Résultats des modèles, Analyser une cellule | L'API (pages décrites ci-dessous) |
+| **3 à 6** | Une page « À venir » | Titre et période tirés de `src/data/content.ts` |
+
+Pour régénérer les données des Phases 0 et 1 depuis le dépôt `PaluScope` (dossiers `Phase_0`, `Phase_1`) :
+
+```bash
+../PaluScope/.venv/bin/python web/scripts/export_phases.py --source ../PaluScope
+```
+
+- **Tout le texte** de la landing (phases, datasets, chiffres, métriques, équipe) est dans
+  `src/data/content.ts`. Une valeur `null` s'affiche « À compléter » ou « À venir » : on
+  n'invente jamais un chiffre.
+- **Les images** sont dans `public/` : `public/images/frottis-hero.webp` (visuel du haut de
+  page, composé de vraies cellules NIH) et `public/dataset/<dataset>/<classe>/*.webp`. Pour
+  ajouter un dataset à la galerie : déposer ses images dans `public/dataset/<id>/`, puis les
+  déclarer dans le champ `gallery` du dataset dans `content.ts`.
+- **Les composants** sont dans `src/components/landing/` (un fichier par section).
+- **Styles** : la landing utilise Tailwind CSS, sans sa feuille de réinitialisation, et
+  `styles.css` est rangé dans une couche CSS séparée (voir `src/index.css`). Les deux
+  interfaces ne se gênent donc pas.
+
+## Les trois pages du tableau de bord
 
 | Page | Ce qu'on y voit | Appels à l'API |
 |---|---|---|
-| **Résultats des modèles** | Les 5 critères du cahier des charges, les 6 matrices de confusion, les courbes ROC, les importances natives, la stabilité CV / val / test, le tableau complet. Un sélecteur Test / Validation pilote tout. | `GET /models`, puis `GET /models/{id}` pour chaque modèle |
 | **Données** | Le découpage par patient (train / val / test), l'absence de fuite, le contrôle qualité par classe | `GET /datasets/nih_malaria` |
+| **Résultats des modèles** | D'abord « Comment le meilleur modèle a été choisi » : l'ordre entraînement → validation → test et le classement par ROC-AUC de validation. Puis les 5 critères du cahier des charges, les 6 matrices de confusion, les courbes ROC, les importances natives, la stabilité CV / val / test et le tableau complet. Un sélecteur Validation / Test pilote les graphiques. | `GET /models`, puis `GET /models/{id}` pour chaque modèle |
 | **Analyser une cellule** | On dépose une image, on choisit un modèle, et on obtient la décision, la probabilité par rapport au seuil, la qualité et la chromatine | `POST /predictions/cell` |
+
+Chaque graphique est suivi d'un court commentaire (« À retenir »). Sur la Phase 2, les
+chiffres de ces commentaires sont lus dans l'API.
 
 Rien n'est écrit en dur. Après un nouvel entraînement (`make train`, puis
 `POST /models/reload`), les pages affichent les nouveaux chiffres.
@@ -38,7 +81,7 @@ Rien n'est écrit en dur. Après un nouvel entraînement (`make train`, puis
   toutes les valeurs sont entre 0,91 et 0,99 : des barres partant de 0 auraient toutes la
   même longueur. Au survol, le calcul est redonné avec les vrais comptages.
 - **Matrices de confusion** : les lignes sont la réalité, les colonnes la décision du
-  modèle. Plus le bleu est foncé, plus la case pèse dans sa ligne. Une case foncée hors de la
+  modèle. Plus le carmin est foncé, plus la case pèse dans sa ligne. Une case foncée hors de la
   diagonale signale donc beaucoup d'erreurs.
 - **Courbes ROC** : le mode « Zoom » agrandit le coin en haut à gauche, où les courbes se
   séparent. Le point plein marque le **point de fonctionnement** du modèle à son seuil.
@@ -56,7 +99,7 @@ Les définitions exactes des critères sont dans
 **Couleurs.** Chaque modèle garde la même couleur dans tous les graphiques. Ces couleurs
 sont choisies pour rester distinctes pour les daltoniens. Le vert, l'orange et le rouge
 sont réservés aux **états** (décision, qualité) et sont toujours accompagnés d'une icône et
-d'un texte. Le mode sombre suit le réglage du système.
+d'un texte. Le tableau de bord reprend la palette et les polices de la landing page (clair uniquement).
 
 ## Rôle de chaque fichier
 
@@ -69,7 +112,7 @@ web/
 └── src/
     ├── main.tsx            point d'entrée : monte React, configure TanStack Query
     ├── App.tsx             en-tête, navigation (#resultats, #donnees, #analyser), état de l'API
-    ├── styles.css          toutes les couleurs (variables), clair et sombre, mise en page
+    ├── styles.css          toutes les couleurs (variables), alignées sur la landing, mise en page
     ├── api/
     │   ├── schema.d.ts     types GÉNÉRÉS depuis l'OpenAPI de l'API (ne pas modifier à la main)
     │   ├── client.ts       les appels HTTP et la lecture des erreurs {"error": {code, …}}
