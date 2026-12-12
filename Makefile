@@ -4,7 +4,7 @@
 # Usage : `make <cible>`. `make help` liste les cibles.
 # Chaque commande passe par `uv run`, qui utilise automatiquement le .venv du dépôt.
 
-.PHONY: help install dataset dataset-quick train api web web-install test lint format clean-models
+.PHONY: help install data-download dataset dataset-quick train api web web-install test lint format clean-models
 
 help:  ## Affiche cette aide
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -12,10 +12,13 @@ help:  ## Affiche cette aide
 install:  ## Crée le .venv et installe toutes les dépendances (core + ml + api + dev)
 	uv sync
 
-dataset:  ## Construit le dataset de features à partir des 27 558 images NIH (~5 min)
+data-download:  ## Télécharge les images NIH dans data/raw/ si elles manquent (Kaggle, sinon NLM ; ~350 Mo)
+	uv run paluscope-download-data --config ml/configs/dataset.yaml
+
+dataset: data-download  ## Télécharge les images si besoin, puis construit le dataset de features (~5 min)
 	uv run paluscope-build-dataset --config ml/configs/dataset.yaml
 
-dataset-quick:  ## Variante rapide : 300 images par classe (pour essayer la chaîne)
+dataset-quick: data-download  ## Variante rapide : 300 images par classe (pour essayer la chaîne)
 	uv run paluscope-build-dataset --config ml/configs/dataset.yaml --limit 300
 
 # PYTHONUNBUFFERED=1 : affiche chaque ligne immédiatement (sinon Python garde

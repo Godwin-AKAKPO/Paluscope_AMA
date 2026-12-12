@@ -17,6 +17,13 @@ data/
 
 ## Obtenir le dataset NIH
 
+**Automatiquement** : `make dataset` (ou `make data-download` seul) télécharge les images si
+elles manquent, depuis Kaggle (`iarunava/cell-images-for-detecting-malaria`) ou, à défaut,
+depuis la NLM (lien public, utilisé automatiquement si Kaggle demande des identifiants), puis les range dans `data/raw/nih_malaria/`. Code :
+`ml/src/paluscope_ml/download_data.py`.
+
+**À la main**, sans connexion ou en cas d'échec :
+
 1. Télécharger l'archive `cell_images.zip` depuis la page officielle de la NLM :
    <https://lhncbc.nlm.nih.gov/LHC-research/LHC-projects/image-processing/malaria-datasheet.html>
 2. La décompresser pour obtenir les dossiers `Parasitized/` et `Uninfected/` dans
