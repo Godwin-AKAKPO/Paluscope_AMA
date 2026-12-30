@@ -1,6 +1,7 @@
 // Carte d'un dataset : source, nombre d'images, type de frottis, classes, licence.
 // Les informations inconnues (null dans content.ts) sont marquées « À compléter ».
 import { ArrowUpRight } from "lucide-react";
+import { CountUp } from "../CountUp";
 import type { Dataset } from "../../data/content";
 
 function Value({ v }: { v: string | null }) {
@@ -23,7 +24,7 @@ export function DatasetCard({ d }: { d: Dataset }) {
       </div>
 
       <p className="mt-8 font-display font-semibold text-5xl leading-none tracking-tight text-ink">
-        <Value v={d.images} />
+        {d.images ? <CountUp value={d.images} /> : <Value v={null} />}
       </p>
       <p className="mt-2 text-xs text-muted">images</p>
 

@@ -8,14 +8,14 @@
 //
 // Les trois moments sont distingués par la forme du point, pas par la couleur
 // (la couleur est réservée à l'identité des modèles dans les autres graphiques).
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type { ModelCard } from "../api/client";
 import { fmt } from "../lib/format";
+import { useChart } from "../hooks/useChart";
 import { linear, ticks } from "../lib/scale";
 import { Tooltip, TooltipRow } from "./ui";
 
-const W = 1000;
-const LABEL_W = 160;
+const MAX_W = 1000;
 const ROW_H = 30;
 const TOP = 8;
 const AXIS_H = 24;
@@ -36,9 +36,10 @@ function Marker({ kind, cx, cy }: { kind: "cv" | "val" | "test"; cx: number; cy:
 }
 
 export function AucConsistency({ cards, championId }: { cards: ModelCard[]; championId: string }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const { ref, W } = useChart(MAX_W);
+  const labelW = W < 640 ? 138 : 160;
   const [hover, setHover] = useState<{ i: number; x: number; y: number } | null>(null);
-  const x = linear(DOMAIN, [LABEL_W, W - 12]);
+  const x = linear(DOMAIN, [labelW, W - 16]);
   const H = TOP + cards.length * ROW_H + AXIS_H;
 
   const rows = cards.map((c) => ({
@@ -66,7 +67,7 @@ export function AucConsistency({ cards, championId }: { cards: ModelCard[]; cham
       </div>
       <div className="chart" ref={ref} onMouseLeave={() => setHover(null)}>
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="ROC-AUC en validation croisée, validation et test">
-          {ticks(DOMAIN[0], DOMAIN[1], 0.005).map((t) => (
+          {ticks(DOMAIN[0], DOMAIN[1], W < 640 ? 0.01 : 0.005).map((t) => (
             <g key={t}>
               <line className="gridline" x1={x(t)} x2={x(t)} y1={TOP} y2={H - AXIS_H} />
               <text x={x(t)} y={H - 6} textAnchor="middle">{fmt(t, 3)}</text>

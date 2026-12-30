@@ -8,10 +8,11 @@
 //
 // Au survol d'une ligne, l'info-bulle redonne le calcul avec les vrais comptages
 // (ex. sensibilité = VP / (VP + FN) = 1 218 / 1 287).
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type { Metrics, ModelCard } from "../api/client";
 import { CRITERIA, type CriterionKey } from "../lib/criteria";
 import { fmt, int } from "../lib/format";
+import { useChart } from "../hooks/useChart";
 import { modelColor } from "../lib/models";
 import { linear, ticks } from "../lib/scale";
 import { Tooltip, TooltipRow } from "./ui";
@@ -19,7 +20,7 @@ import { Tooltip, TooltipRow } from "./ui";
 export type Partition = "test" | "val";
 
 const DOMAIN: [number, number] = [0.9, 1.0];
-const W = 380; // largeur logique du SVG (il s'adapte ensuite à la largeur réelle)
+const MAX_W = 380; // le graphique suit la largeur de sa carte, sans dépasser cette valeur
 const LABEL_W = 150; // colonne des noms de modèles
 const VALUE_W = 48; // colonne des valeurs
 const ROW_H = 26;
@@ -47,7 +48,7 @@ function Strip(props: {
   championId: string;
 }) {
   const { criterion, cards, partition } = props;
-  const ref = useRef<HTMLDivElement>(null);
+  const { ref, W } = useChart(MAX_W);
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null);
 
   // Tri du meilleur au moins bon sur ce critère. La couleur, elle, suit le modèle.
@@ -69,7 +70,7 @@ function Strip(props: {
       >
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${criterion.label} par modèle`}>
           {/* Graduations verticales */}
-          {ticks(DOMAIN[0], DOMAIN[1], 0.02).map((t) => (
+          {ticks(DOMAIN[0], DOMAIN[1], W < 360 ? 0.05 : 0.02).map((t) => (
             <g key={t}>
               <line className="gridline" x1={x(t)} x2={x(t)} y1={TOP} y2={H - AXIS_H} />
               <text x={x(t)} y={H - 6} textAnchor="middle">

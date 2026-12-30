@@ -7,7 +7,7 @@ import { SectionHeading } from "./SectionHeading";
 
 export function Team() {
   return (
-    <section id="equipe" aria-labelledby="equipe-titre" className="py-28 sm:py-40">
+    <section id="equipe" aria-labelledby="equipe-titre" className="py-20 sm:py-40">
       <Container>
         <SectionHeading id="equipe-titre" eyebrow={team.eyebrow} title={team.title} />
         <div className="mt-16 grid gap-5 lg:grid-cols-3">

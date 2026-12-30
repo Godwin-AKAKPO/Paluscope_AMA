@@ -3,7 +3,7 @@
 Projet AMA · PIIA Cohorte 2 (Machine Learning). Chaîne de vision et d'apprentissage
 **explicable** pour l'assistance à la lecture de frottis sanguins (paludisme,
 *P. falciparum*), exposée sous forme d'**API REST documentée avec Swagger** et d'une
-**interface web** qui présente les Phases 0, 1 et 2.
+**interface web** qui présente les Phases 0 à 3.
 
 > **Avertissement médical.** PaluScope est un prototype de recherche, de formation et
 > d'assistance à la lecture. Il ne délivre **aucun diagnostic clinique**, ne prescrit aucun
@@ -18,7 +18,7 @@ Le projet a deux parties, qui tournent en même temps :
 | Partie | Rôle | Adresse |
 |---|---|---|
 | **API** (Python, FastAPI) | Calculs : contrôle qualité, features, prédictions, résultats des modèles | <http://localhost:8000/docs> |
-| **Interface web** (React) | Page d'accueil et tableau de bord des Phases 0, 1 et 2 | <http://localhost:5173> |
+| **Interface web** (React) | Page d'accueil et tableau de bord des Phases 0 à 3 | <http://localhost:5173> |
 
 ## Démarrer le projet
 
@@ -26,7 +26,7 @@ Le projet a deux parties, qui tournent en même temps :
 
 | Outil | Version | Vérifier avec |
 |---|---|---|
-| Python | 3.11 ou plus | `python3 --version` |
+| Python | 3.12 (fixé par `.python-version` ; uv le télécharge s'il manque) | `uv python find` |
 | [uv](https://docs.astral.sh/uv/) (gestionnaire Python) | récent | `uv --version` |
 | Node.js | 20 ou plus | `node -v` |
 | make | — | `make --version` |
@@ -94,6 +94,37 @@ Ensuite, lancer le projet comme dans le **cas 1** (`make api` puis `make web`).
 > Pour un essai rapide, `make dataset-quick` utilise seulement 300 images par classe. Les
 > résultats ne sont alors pas ceux du rapport.
 
+### Voir ou refaire la Phase 3 (test sur des photos d'Ouganda)
+
+**Pour la voir, il n'y a rien à calculer.** Ses résultats sont versionnés dans
+`web/public/phases/phase3/` : ouvrir <http://localhost:5173/projet#phase3>. L'onglet « Essayer le
+découpage » demande seulement que l'API tourne (`make api`), même sans modèle entraîné.
+
+**Pour la refaire de zéro**, après `make dataset` et `make train` :
+
+```bash
+# 1. Explorer NIH : PCA, groupes, images atypiques (~2 min)
+make phase3-explore
+```
+
+2. Télécharger à la main les photos ougandaises et les décompresser dans
+   `data/raw/uganda_thin/` : voir [data/README.md](data/README.md). Ce téléchargement n'est pas
+   automatisé.
+
+```bash
+# 3. Découper les 1 003 photos et mesurer les cellules (~1 h 20 sur 4 cœurs)
+make phase3-external
+
+# 4. Tester le modèle champion, sans le réentraîner (~1 min)
+make phase3-transfer
+
+# 5. Copier les résultats vers les pages du site
+make phase3-web
+```
+
+> L'étape 3 n'enregistre ses résultats qu'à la fin : laisser l'ordinateur branché et empêcher sa mise
+> en veille. Un modèle réentraîné peut donner des chiffres légèrement différents.
+
 ### Vérifier que tout fonctionne
 
 1. <http://localhost:8000/docs> affiche la documentation Swagger de l'API.
@@ -106,7 +137,7 @@ Ensuite, lancer le projet comme dans le **cas 1** (`make api` puis `make web`).
 | Adresse | Contenu |
 |---|---|
 | <http://localhost:5173/> | Page d'accueil (présentation du projet) |
-| <http://localhost:5173/projet> | Tableau de bord : Phase 0, Phase 1, Phase 2 (Données, Résultats des modèles, Analyser une cellule) |
+| <http://localhost:5173/projet> | Tableau de bord : Phase 0, Phase 1, Phase 2 (Données, Résultats des modèles, Analyser une cellule), Phase 3 |
 | <http://localhost:8000/docs> | Documentation interactive de l'API (Swagger) |
 
 ### En cas de problème
@@ -118,6 +149,8 @@ Ensuite, lancer le projet comme dans le **cas 1** (`make api` puis `make web`).
 | `address already in use` au lancement | Le port 8000 ou 5173 est déjà pris (projet déjà lancé ?) | Fermer l'autre terminal, ou `lsof -i :8000` pour trouver le processus |
 | `make web` : erreur `vite: not found` | Dépendances web non installées | `make web-install` |
 | La page Données est vide | Dataset non construit | `make dataset` |
+| La Phase 3 affiche « Résultats de la Phase 3 introuvables » | Dossier `web/public/phases/phase3/` absent | `git pull`, ou refaire la Phase 3 puis `make phase3-web` |
+| `make phase3-external` : « Introuvable » | Photos ougandaises absentes | Voir `data/README.md` |
 | `make dataset` : « Téléchargement impossible » | Pas de connexion, ou Kaggle et la NLM injoignables | Réessayer, ou placer les images à la main (voir `data/README.md`) |
 
 ### Les autres commandes
@@ -154,6 +187,8 @@ PaluScope-API/
 │   │   │   └── extractor.py          assemble tout ; FEATURE_VERSION ; liste des features
 │   │   ├── registry.py               catalogue des datasets ; patient_id lu dans le nom NIH
 │   │   ├── splitting.py              découpage train/val/test PAR PATIENT, stratifié, anti-fuite
+│   │   ├── fields.py                 photo entière → cellules isolées (Phase 3)
+│   │   ├── stain.py                  mesure et transfert de la teinte (Phase 3)
 │   │   └── synthetic.py              cellules artificielles pour les tests (aucune valeur biologique)
 │   └── tests/                        29 tests : lecture, segmentation, qualité, features, split
 │
@@ -161,6 +196,7 @@ PaluScope-API/
 │   ├── pyproject.toml                dépendances : core, scikit-learn, joblib, pyarrow, pyyaml
 │   ├── configs/
 │   │   ├── dataset.yaml              dossiers d'images, étiquettes, ratios du split, graine
+│   │   ├── phase3.yaml               réglages et sources de données de la Phase 3
 │   │   ├── training.yaml             validation croisée, seuil, critère du champion
 │   │   └── models/*.yaml             un fichier par algorithme : grille d'hyperparamètres commentée
 │   ├── src/paluscope_ml/
@@ -172,6 +208,7 @@ PaluScope-API/
 │   │   ├── model_store.py            sauvegarde/relecture des modèles et model cards
 │   │   ├── train.py                  orchestre : recherche CV → seuil → évaluation → champion
 │   │   ├── common.py                 utilitaires (YAML, JSON, versions, chemins)
+│   │   ├── phase3/                   exploration NIH, découpage ougandais, test hors NIH
 │   │   └── testing.py                construit dataset + modèles synthétiques pour les tests
 │   └── tests/                        métriques vérifiées à la main ; chaîne complète
 │
@@ -188,7 +225,8 @@ PaluScope-API/
 │   │   │   ├── predictions.py        POST /predictions/cell, /predictions/batch
 │   │   │   ├── models.py             GET  /models, /models/{id} ; POST /models/reload
 │   │   │   ├── catalog.py            GET  /datasets, /datasets/{id}, /features
-│   │   │   └── phase0.py             POST /phase0/analyze (démo de vision classique de la Phase 0)
+│   │   │   ├── phase0.py             POST /phase0/analyze (démo de vision classique de la Phase 0)
+│   │   │   └── phase3.py             POST /phase3/segment (découpage d'une photo de frottis)
 │   │   ├── phase0/                   code Python d'origine de la Phase 0, recopié sans modification
 │   │   ├── schemas/                  format EXACT de chaque réponse (Pydantic → Swagger)
 │   │   └── services/
@@ -199,20 +237,21 @@ PaluScope-API/
 │
 ├── web/                              ── INTERFACE WEB (React + Vite) — voir web/README.md
 │   ├── src/components/landing/       page d'accueil (/)
-│   ├── src/phases/                   tableau de bord : navigation par phase, Phases 0 et 1
+│   ├── src/phases/                   tableau de bord : navigation par phase, Phases 0, 1 et 3
 │   ├── src/pages/                    Phase 2 : Données, Résultats des modèles, Analyser une cellule
 │   ├── src/data/content.ts           tous les textes de la page d'accueil
-│   ├── public/phases/                données et images statiques des Phases 0 et 1
-│   └── scripts/export_phases.py      régénère public/phases/ depuis le dépôt PaluScope
+│   ├── public/phases/                données et images statiques des Phases 0, 1 et 3
+│   ├── scripts/export_phases.py      régénère les Phases 0 et 1 depuis le dépôt PaluScope
+│   └── scripts/export_phase3.py      régénère la Phase 3 (make phase3-web)
 │
 ├── data/            (non versionné)  images brutes et dataset construit — voir data/README.md
 ├── artifacts/       (non versionné)  modèles entraînés — voir artifacts/README.md
 └── docs/
     ├── architecture.md               schéma d'ensemble, choix techniques justifiés, limites
     ├── api.md                        guide d'utilisation de l'API (curl, Python, erreurs)
-    ├── comprendre/                   une fiche par étape pour comprendre la Phase 2
+    ├── comprendre/                   une fiche par étape : phase2/ et phase3/
     ├── experiments/                  un compte rendu par expérience (alimente le rapport)
-    └── rapport/                      rapport PDF des Phases 0, 1 et 2
+    └── rapport/                      rapport PDF des Phases 0 à 3 (et sa version précédente, Phases 0 à 2)
 ```
 
 Comment les morceaux s'articulent, et pourquoi : [docs/architecture.md](docs/architecture.md).
@@ -243,6 +282,11 @@ n'intervient dans aucune décision.
 | Arbre de décision | 0,978 | 0,939 | 0,935 | 0,962 | 0,937 |
 
 Ces performances portent sur le seul dataset NIH (un laboratoire, un type d'appareil).
+
+**Hors de ce laboratoire (Phase 3)**, le champion passe de 94,6 % à **83,9 %** de parasites détectés, sur 3 714
+cellules parasitées de photos ougandaises. En comptant les cellules perdues au découpage, la chaîne complète en
+détecte 62 %. Détails : [docs/experiments/2026-12-30_phase3_transfert_ouganda.md](docs/experiments/2026-12-30_phase3_transfert_ouganda.md).
+
 Pour comprendre chaque étape et chaque critère : [docs/comprendre/](docs/comprendre/README.md).
 Analyse complète : [docs/experiments/2026-11-29_phase2_baseline_nih.md](docs/experiments/2026-11-29_phase2_baseline_nih.md).
 

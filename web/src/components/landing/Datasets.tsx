@@ -55,7 +55,7 @@ export function Datasets() {
   const selected = data.datasets.find((d) => d.id === datasetId);
 
   return (
-    <section id="donnees" aria-labelledby="donnees-titre" className="border-y border-line bg-white py-28 sm:py-40">
+    <section id="donnees" aria-labelledby="donnees-titre" className="border-y border-line bg-white py-20 sm:py-40">
       <Container>
         <SectionHeading id="donnees-titre" eyebrow={data.eyebrow} title={data.title} subtitle={data.subtitle} />
 

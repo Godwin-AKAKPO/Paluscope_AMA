@@ -41,7 +41,8 @@ en bas de chaque page) :
 | **0** · Vision classique | Lecture d'un frottis (`#phase0`) : la démo Streamlit V0 reproduite | Calcul à la demande par l'API, `POST /api/v1/phase0/analyze`, avec le code Python d'origine de la Phase 0 recopié sans modification dans `api/src/paluscope_api/phase0/` |
 | **1** · Données et features | Les 6 étapes de l'app Streamlit Phase 1 (`#p1-images` … `#p1-dataset`) | Fichiers statiques de `public/phases/phase1/`, produits par `scripts/export_phases.py` |
 | **2** · ML supervisé | Données, Résultats des modèles, Analyser une cellule | L'API (pages décrites ci-dessous) |
-| **3 à 6** | Une page « À venir » | Titre et période tirés de `src/data/content.ts` |
+| **3** · Non supervisé et robustesse | Le résultat, Explorer NIH, Photos d'Ouganda, Dérive et erreurs, Essayer le découpage (`#phase3` … `#p3-essayer`) | Fichiers statiques de `public/phases/phase3/`, produits par `make phase3-web` (à relancer après `make phase3-transfer`). « Essayer le découpage » (`#p3-essayer`) appelle l'API, `POST /api/v1/phase3/segment` |
+| **4 à 6** | Une page « À venir » | Titre et période tirés de `src/data/content.ts` |
 
 Pour régénérer les données des Phases 0 et 1 depuis le dépôt `PaluScope` (dossiers `Phase_0`, `Phase_1`) :
 
@@ -94,7 +95,7 @@ Rien n'est écrit en dur. Après un nouvel entraînement (`make train`, puis
   signifient ni sur-apprentissage ni fuite.
 
 Les définitions exactes des critères sont dans
-[docs/comprendre/criteres.md](../docs/comprendre/criteres.md).
+[docs/comprendre/phase2/criteres.md](../docs/comprendre/phase2/criteres.md).
 
 **Couleurs.** Chaque modèle garde la même couleur dans tous les graphiques. Ces couleurs
 sont choisies pour rester distinctes pour les daltoniens. Le vert, l'orange et le rouge

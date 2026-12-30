@@ -39,6 +39,18 @@ ln -s /chemin/vers/PaluScope/Phase_1/data/raw data/raw/nih_malaria
 Le dossier contient aussi deux fichiers `Thumbs.db` (vignettes Windows). Ce ne sont pas des
 images : `build_dataset` les ignore grâce au filtre sur les extensions.
 
+## Obtenir les frottis ougandais (Phase 3)
+
+1. Ouvrir <https://doi.org/10.7910/DVN/VEADSE> dans un navigateur et télécharger
+   `Uganda/Thin_Uganda.rar` et `DATASHEET_FOR_MALARIA_DATASETS-UGANDA.pdf`.
+   Prendre les frottis **minces** (*thin*) : les gouttes épaisses n'ont plus de globules rouges.
+2. Décompresser l'archive dans `data/raw/uganda_thin/`.
+   On obtient `images/` (1 003 photos), `Labels-CSV.csv` et `Labels-YOLO/`.
+3. Ne pas utiliser `Labels-YOLO/` : ses rectangles sont mal calculés et tombent à côté des
+   cellules. Le code lit `Labels-CSV.csv` et retire ses 5 796 lignes en double.
+4. `make phase3-external`, **regarder** `data/processed/uganda_thin/controle_decoupage.png`,
+   puis `make phase3-transfer`.
+
 ## Identifiant patient
 
 Le préfixe `C<n>` du nom de fichier identifie le **patient**. On compte 200 préfixes

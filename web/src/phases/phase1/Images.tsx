@@ -109,7 +109,7 @@ function Content({ d }: { d: Phase1Data }) {
                 <div key={s} className="pair-item">
                   <p><b>Image {s.toUpperCase()} :</b> <code>{pair[`image_${s}`]}</code></p>
                   <p>Classe : <b>{pair[`category_${s}`]}</b></p>
-                  <img src={`${P1}/duplicates/${pair[`category_${s}`]}/${pair[`image_${s}`]}`} alt={`Image ${s.toUpperCase()}`} width={180} />
+                  <img key={pair[`image_${s}`]} src={`${P1}/duplicates/${pair[`category_${s}`]}/${pair[`image_${s}`]}`} alt={`Image ${s.toUpperCase()}`} width={180} />
                 </div>
               ))}
             </div>

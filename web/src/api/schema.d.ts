@@ -246,6 +246,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/phase0/analyze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Phase 0 : lire une image de frottis (démo V0)
+         * @description Rejoue la démo Streamlit de la **Phase 0** avec son code d'origine : image RGB, niveaux de gris, seuillage manuel et d'Otsu, histogramme, canaux HSV, cellule, pixels magenta, masque nettoyé, zones candidates, puis la fiche de lecture (rapport `build_report` et ses phrases d'interprétation).
+         *
+         *     Aucune classification, aucun modèle : vision classique uniquement. **Ce n'est pas un diagnostic médical.**
+         */
+        post: operations["analyze_phase0"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/phase3/segment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Phase 3 : découper une photo de frottis en cellules
+         * @description **Entrée attendue** : la photo entière d'un **frottis mince**, avec plusieurs globules rouges (pas une goutte épaisse, ni une cellule seule).
+         *
+         *     Renvoie chaque objet repéré, avec son contour : cellule gardée (et sa vignette) ou objet écarté (et la raison). La photo n'est pas enregistrée.
+         *
+         *     Aucun modèle n'est appelé. **Ce n'est pas un diagnostic médical.**
+         */
+        post: operations["segment_photo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -337,6 +383,20 @@ export interface components {
              */
             n_non_interpretable: number;
         };
+        /** Body_analyze_phase0 */
+        Body_analyze_phase0: {
+            /**
+             * File
+             * @description Image de frottis ou de cellule (PNG, JPEG).
+             */
+            file: string;
+            /**
+             * Threshold
+             * @description Seuil manuel sur l'image en gris (0 à 1). Défaut : 0,45.
+             * @default 0.45
+             */
+            threshold: number;
+        };
         /** Body_check_quality */
         Body_check_quality: {
             /**
@@ -358,6 +418,14 @@ export interface components {
             /**
              * File
              * @description Image d'une cellule (PNG, JPEG, TIFF, BMP).
+             */
+            file: string;
+        };
+        /** Body_segment_photo */
+        Body_segment_photo: {
+            /**
+             * File
+             * @description Photo d'un frottis mince (PNG, JPEG).
              */
             file: string;
         };
@@ -1233,6 +1301,125 @@ export interface components {
             roc_curve: components["schemas"]["RocCurve"];
         };
         /**
+         * Phase0Histogram
+         * @description Histogramme des niveaux de gris : 64 classes sur [0, 1] (comme `ax.hist(..., bins=64)`).
+         */
+        Phase0Histogram: {
+            /**
+             * Counts
+             * @description Nombre de pixels dans chacune des 64 classes.
+             */
+            counts: number[];
+            /**
+             * Edges
+             * @description Les 65 bornes des classes, de 0 à 1.
+             */
+            edges: number[];
+        };
+        /**
+         * Phase0Images
+         * @description Les images de chaque étape, en PNG encodé en data URL (prêtes pour <img src>).
+         */
+        Phase0Images: {
+            /**
+             * Rgb
+             * @description 1. Image RGB lue (PIL, convertie en RGB).
+             */
+            rgb: string;
+            /**
+             * Gray
+             * @description 2. Niveaux de gris (`to_gray`), affichés de 0 (noir) à 1 (blanc).
+             */
+            gray: string;
+            /**
+             * Manual
+             * @description 3. Seuillage manuel : pixel > seuil → blanc.
+             */
+            manual: string;
+            /**
+             * Otsu
+             * @description 4. Seuillage d'Otsu : seuil choisi automatiquement.
+             */
+            otsu: string;
+            /**
+             * Hue
+             * @description 6. Canal H (teinte) de l'espace HSV.
+             */
+            hue: string;
+            /**
+             * Saturation
+             * @description 6. Canal S (saturation) de l'espace HSV.
+             */
+            saturation: string;
+            /**
+             * Value
+             * @description 6. Canal V (luminosité) de l'espace HSV.
+             */
+            value: string;
+            /**
+             * Cell
+             * @description 7. Cellule : pixels dont la luminosité V dépasse le fond noir.
+             */
+            cell: string;
+            /**
+             * Color
+             * @description 8. Pixels magenta plus saturés que le cytoplasme.
+             */
+            color: string;
+            /**
+             * Mask
+             * @description 9. Masque nettoyé (trous comblés, taches trop petites/grandes écartées).
+             */
+            mask: string;
+            /**
+             * Overlay
+             * @description 10. Zones candidates : cadre rouge autour de chaque tache.
+             */
+            overlay: string;
+        };
+        /**
+         * Phase0Response
+         * @description Résultat complet de la lecture d'une image par le code de la Phase 0.
+         */
+        Phase0Response: {
+            /**
+             * Source
+             * @description Nom du fichier analysé.
+             */
+            source: string;
+            /**
+             * Shape
+             * @description Forme du tableau RGB : [hauteur, largeur, 3].
+             */
+            shape: number[];
+            /**
+             * Dtype
+             * @description Type des pixels du tableau RGB (uint8).
+             */
+            dtype: string;
+            /**
+             * Threshold Manual
+             * @description Seuil manuel utilisé (entre 0 et 1).
+             */
+            threshold_manual: number;
+            /**
+             * Threshold Otsu
+             * @description Seuil trouvé par la méthode d'Otsu.
+             */
+            threshold_otsu: number;
+            /** @description Les images des étapes 1 à 10. */
+            images: components["schemas"]["Phase0Images"];
+            /** @description 5. Histogramme des niveaux de gris. */
+            histogram: components["schemas"]["Phase0Histogram"];
+            /**
+             * Report
+             * @description Rapport de la Phase 0 (`build_report`), tel qu'exporté en JSON : horodatage, source, avertissement, qualité, candidats et phrases d'interprétation.
+             */
+            report: {
+                [key: string]: unknown;
+            };
+        };
+        /**
          * PredictionOut
          * @description Sortie du classifieur et décision.
          */
@@ -1389,6 +1576,101 @@ export interface components {
              * @description Seuil de probabilité correspondant à chaque point.
              */
             thresholds: number[];
+        };
+        /**
+         * SegmentResponse
+         * @description Ce que le découpage a fait d'une photo entière.
+         */
+        SegmentResponse: {
+            /**
+             * Source
+             * @description Nom du fichier envoyé.
+             */
+            source: string;
+            /**
+             * Original Width
+             * @description Largeur de la photo envoyée, en pixels.
+             */
+            original_width: number;
+            /**
+             * Original Height
+             * @description Hauteur de la photo envoyée, en pixels.
+             */
+            original_height: number;
+            /**
+             * Width
+             * @description Largeur de l'image renvoyée, en pixels.
+             */
+            width: number;
+            /**
+             * Height
+             * @description Hauteur de l'image renvoyée, en pixels.
+             */
+            height: number;
+            /**
+             * Image
+             * @description La photo, réduite si besoin (JPEG en data URL).
+             */
+            image: string;
+            /**
+             * Regions
+             * @description Tous les objets repérés.
+             */
+            regions: components["schemas"]["SegmentedRegion"][];
+            /**
+             * N Kept
+             * @description Nombre de cellules gardées.
+             */
+            n_kept: number;
+            /**
+             * Rejected
+             * @description Nombre d'objets écartés, par raison.
+             */
+            rejected: {
+                [key: string]: number;
+            };
+            /**
+             * Median Diameter
+             * @description Diamètre médian des cellules gardées, en pixels de la photo envoyée.
+             */
+            median_diameter: number | null;
+            /**
+             * Usable
+             * @description Faux si moins de 5 cellules sont gardées : la Phase 3 écarte ces photos.
+             */
+            usable: boolean;
+            /**
+             * Seconds
+             * @description Durée du découpage, en secondes.
+             */
+            seconds: number;
+        };
+        /**
+         * SegmentedRegion
+         * @description Un objet repéré sur la photo : cellule gardée ou objet écarté.
+         */
+        SegmentedRegion: {
+            /**
+             * Id
+             * @description Numéro de l'objet sur la photo.
+             */
+            id: number;
+            /**
+             * Status
+             * @description « gardée » : la cellule sera mesurée. Sinon, la raison du rejet.
+             * @enum {string}
+             */
+            status: "gardée" | "coupée par le bord" | "paquet inséparable" | "débris";
+            /**
+             * Contour
+             * @description Contour simplifié : points [x, y] dans l'image renvoyée (`image`).
+             */
+            contour: number[][];
+            /**
+             * Crop
+             * @description Cellule détourée sur fond noir (JPEG en data URL). `null` si écartée.
+             */
+            crop: string | null;
         };
         /**
          * SplitCounts
@@ -1977,6 +2259,126 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FeatureCatalogResponse"];
+                };
+            };
+        };
+    };
+    analyze_phase0: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_analyze_phase0"];
+            };
+        };
+        responses: {
+            /** @description Images des étapes et rapport de la Phase 0. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Phase0Response"];
+                };
+            };
+            /** @description Requête incohérente. Codes possibles : `EMPTY_FILE`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Contenu trop volumineux. Codes possibles : `FILE_TOO_LARGE`. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Le fichier envoyé n'est pas une image lisible. Codes possibles : `UNSUPPORTED_IMAGE`. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Paramètre manquant ou mal formé. Codes possibles : `INVALID_REQUEST`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    segment_photo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_segment_photo"];
+            };
+        };
+        responses: {
+            /** @description Cellules gardées et objets écartés. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SegmentResponse"];
+                };
+            };
+            /** @description Requête incohérente. Codes possibles : `EMPTY_FILE`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Contenu trop volumineux. Codes possibles : `FILE_TOO_LARGE`. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Le fichier envoyé n'est pas une image lisible. Codes possibles : `UNSUPPORTED_IMAGE`. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Paramètre manquant ou mal formé. Codes possibles : `INVALID_REQUEST`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

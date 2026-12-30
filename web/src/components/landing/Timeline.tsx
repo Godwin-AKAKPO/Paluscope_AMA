@@ -50,7 +50,7 @@ export function Timeline() {
   };
 
   return (
-    <section id="phases" aria-labelledby="phases-titre" className="py-28 sm:py-40">
+    <section id="phases" aria-labelledby="phases-titre" className="py-20 sm:py-40">
       <Container>
         <SectionHeading id="phases-titre" eyebrow={timeline.eyebrow} title={timeline.title} subtitle={timeline.subtitle} />
 
@@ -96,7 +96,7 @@ export function Timeline() {
                     aria-controls="phase-panel"
                     tabIndex={selected ? 0 : -1}
                     onClick={() => setActive(i)}
-                    className={`group flex min-w-[15rem] items-center gap-4 rounded-2xl border px-4 py-3.5 text-left transition-all duration-300 lg:min-w-0 ${
+                    className={`group relative flex min-w-[15rem] items-center gap-4 rounded-2xl border px-4 py-3.5 text-left transition-all duration-300 lg:min-w-0 ${
                       selected ? "border-ink/80 bg-white shadow-[0_8px_30px_-18px_rgba(0,0,0,0.35)]" : "border-transparent hover:border-line hover:bg-white/60"
                     }`}
                   >
@@ -124,7 +124,7 @@ export function Timeline() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  className="h-full rounded-[28px] border border-line bg-white p-8 sm:p-12"
+                  className="h-full rounded-[28px] border border-line bg-white p-6 sm:p-12"
                 >
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="font-display font-semibold text-7xl leading-none text-ink/10">{phase.id}</span>
@@ -134,7 +134,7 @@ export function Timeline() {
                     </span>
                     <span className="text-sm text-muted">{phase.period}</span>
                   </div>
-                  <h3 className="mt-6 font-display font-semibold text-4xl tracking-tight text-ink sm:text-5xl">{phase.title}</h3>
+                  <h3 className="mt-6 font-display font-semibold text-3xl tracking-tight text-ink sm:text-5xl">{phase.title}</h3>
                   <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-soft">{phase.objective}</p>
 
                   <div className="mt-10 grid gap-8 sm:grid-cols-2">

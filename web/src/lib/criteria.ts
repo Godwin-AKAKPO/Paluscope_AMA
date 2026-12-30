@@ -3,7 +3,7 @@
 // propre vue). L'exactitude (accuracy) est renvoyée par l'API mais n'est pas dans la
 // liste du cahier des charges : elle n'est pas affichée ici.
 //
-// Chaque critère a une définition courte, reprise de docs/comprendre/criteres.md,
+// Chaque critère a une définition courte, reprise de docs/comprendre/phase2/criteres.md,
 // affichée sous son graphique.
 import type { Metrics } from "../api/client";
 

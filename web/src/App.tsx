@@ -4,11 +4,13 @@
 //
 // Phase 0 et Phase 1 reproduisent les apps Streamlit de ces phases (dossier phases/).
 // Phase 2 : les pages Résultats, Données et Analyser une cellule, inchangées.
-// Phases 3 à 6 : une page « À venir ».
+// Phase 3 : quatre pages de résultats (scripts/export_phase3.py) et un essai du découpage (API).
+// Phases 4 à 6 : une page « À venir ».
 import { ArrowLeft, Menu, X } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useHealth } from "./api/hooks";
+import { useRevealCards } from "./hooks/useRevealCards";
 import { Logo } from "./components/landing/Logo";
 import { timeline } from "./data/content";
 import { AnalyzePage } from "./pages/AnalyzePage";
@@ -24,6 +26,11 @@ import { Phase1Dataset } from "./phases/phase1/Dataset";
 import { Phase1Features } from "./phases/phase1/Features";
 import { Phase1Images } from "./phases/phase1/Images";
 import { Phase1Normalization } from "./phases/phase1/Normalization";
+import { Phase3Errors } from "./phases/phase3/Errors";
+import { Phase3Explore } from "./phases/phase3/Explore";
+import { Phase3Result } from "./phases/phase3/Result";
+import { Phase3Try } from "./phases/phase3/TrySegmentation";
+import { Phase3Uganda } from "./phases/phase3/Uganda";
 
 const PHASES: PhaseDef[] = [
   {
@@ -54,9 +61,20 @@ const PHASES: PhaseDef[] = [
       { key: "analyser", label: "Analyser une cellule", Component: AnalyzePage },
     ],
   },
+  {
+    id: 3,
+    title: "Non supervisé et robustesse",
+    pages: [
+      { key: "phase3", label: "Le résultat", Component: Phase3Result },
+      { key: "p3-explorer", label: "1. Explorer NIH", Component: Phase3Explore },
+      { key: "p3-ouganda", label: "2. Photos d'Ouganda", Component: Phase3Uganda },
+      { key: "p3-erreurs", label: "3. Dérive et erreurs", Component: Phase3Errors },
+      { key: "p3-essayer", label: "Essayer le découpage", Component: Phase3Try },
+    ],
+  },
   // Phases suivantes : visibles et cliquables, avec une page « À venir ».
   ...timeline.phases
-    .filter((p) => p.id > 2)
+    .filter((p) => p.id > 3)
     .map((p) => ({ id: p.id, title: p.title, pages: [{ key: `phase${p.id}`, label: "À venir", Component: comingSoonPage(p.id) }] })),
 ];
 
@@ -93,6 +111,20 @@ export function App() {
   }, []);
   useEffect(() => localStorage.setItem("paluscope.nav", collapsed ? "collapsed" : "open"), [collapsed]);
 
+  // Tiroir ouvert : Échap le ferme, et la page derrière ne défile pas.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
+  const main = useRef<HTMLElement>(null);
+  useRevealCards(main);
+
   const phase = PHASES.find((p) => p.pages.some((pg) => pg.key === page))!;
   const { Component } = phase.pages.find((pg) => pg.key === page)!;
   const Panel = phase.Panel;
@@ -121,12 +153,12 @@ export function App() {
                 onToggleCollapse={() => setCollapsed((v) => !v)} onNavigate={() => setMenuOpen(false)} />
         {menuOpen && <div className="appnav-backdrop" onClick={() => setMenuOpen(false)} />}
         <div className={`content${Panel ? " with-aside" : ""}`}>
-          <main>
-            <Component />
+          <main ref={main}>
+            <Component key={page} />
             <Pager phases={PHASES} current={page} />
           </main>
           {Panel && (
-            <aside className="phase-aside" aria-label={`Réglages de la phase ${phase.id}`}>
+            <aside className={`phase-aside phase-aside-${phase.id}`} aria-label={`Réglages de la phase ${phase.id}`}>
               <Panel />
             </aside>
           )}

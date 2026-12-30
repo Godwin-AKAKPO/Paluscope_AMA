@@ -49,12 +49,12 @@ function Demo({ d }: { d: Phase1Data }) {
       <div className="pair-grid">
         <figure className="step-figure" style={{ maxWidth: 260 }}>
           <figcaption className="step-title"><b>Image avant normalisation (RGB brut)</b></figcaption>
-          <img src={`${P1}/samples/${name}`} alt="Image originale" />
+          <img key={name} src={`${P1}/samples/${name}`} alt="Image originale" />
           <p className="muted small">Originale : {name}</p>
         </figure>
         <figure className="step-figure" style={{ maxWidth: 260 }}>
           <figcaption className="step-title"><b>Image après normalisation (Reinhard CIE L*a*b*)</b></figcaption>
-          <img src={`${P1}/normalized/${name}`} alt="Image normalisée" />
+          <img key={name} src={`${P1}/normalized/${name}`} alt="Image normalisée" />
           <p className="muted small">Normalisée sur le profil Giemsa étalon</p>
         </figure>
       </div>
