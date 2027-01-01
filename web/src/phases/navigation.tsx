@@ -8,7 +8,7 @@ import {
   BrainCircuit, ChevronLeft, ChevronRight, Database, Layers, Microscope, Network, Rocket, Target,
   type LucideIcon,
 } from "lucide-react";
-import type { ComponentType, ReactNode } from "react";
+import { useEffect, useRef, type ComponentType, type ReactNode } from "react";
 import { timeline } from "../data/content";
 
 export type PageDef = { key: string; label: string; Component: ComponentType };
@@ -61,8 +61,17 @@ export function AppNav(props: {
 
 /** Les sous-sections de la phase en cours, en onglets horizontaux. */
 export function PhaseTabs(props: { phase: PhaseDef; current: string }) {
+  // Sur téléphone les onglets défilent : on amène celui de la page ouverte à l'écran.
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = nav.current;
+    const tab = el?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!el || !tab) return;
+    const offset = tab.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft;
+    el.scrollTo({ left: offset - (el.clientWidth - tab.clientWidth) / 2, behavior: "smooth" });
+  }, [props.current]);
   return (
-    <nav className="nav" aria-label={`Sections de la phase ${props.phase.id}`}>
+    <nav ref={nav} className="nav" aria-label={`Sections de la phase ${props.phase.id}`}>
       {props.phase.pages.map((pg) => (
         <a key={pg.key} href={`#${pg.key}`} className="tab" aria-current={pg.key === props.current ? "page" : undefined}>
           {pg.label}

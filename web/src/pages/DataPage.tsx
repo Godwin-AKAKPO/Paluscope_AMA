@@ -1,6 +1,8 @@
 // Page « Données » : le dataset NIH et son découpage par patient.
 // Source : GET /datasets/nih_malaria (le manifest écrit par `make dataset`).
-import { useRef, useState } from "react";
+import { useState } from "react";
+import { CountUp } from "../components/CountUp";
+import { useChart } from "../hooks/useChart";
 import { useDataset } from "../api/hooks";
 import { Card, Comment, Loading, Status, Tooltip, TooltipRow } from "../components/ui";
 import { int, pct } from "../lib/format";
@@ -18,14 +20,14 @@ function SplitBars(props: {
   rates: Record<string, number>;
   groups: Record<string, number>;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const { ref, W } = useChart(1000);
   const [hover, setHover] = useState<{ i: number; x: number; y: number } | null>(null);
-  const W = 1000;
-  const LABEL_W = 200;
-  const ROW_H = 46;
+  const narrow = W < 640; // le texte passe au-dessus de sa barre
+  const LABEL_W = narrow ? 0 : 200;
+  const ROW_H = narrow ? 62 : 46;
   const BAR_H = 26;
   const max = Math.max(...PARTS.map((p) => props.rows[p.key]));
-  const x = linear([0, max], [LABEL_W, W - 70]);
+  const x = linear([0, max], [LABEL_W, W - (narrow ? 52 : 70)]);
   const H = PARTS.length * ROW_H;
 
   return (
@@ -39,7 +41,7 @@ function SplitBars(props: {
           {PARTS.map((p, i) => {
             const n = props.rows[p.key];
             const nPos = Math.round(n * props.rates[p.key]);
-            const cy = i * ROW_H + ROW_H / 2;
+            const cy = i * ROW_H + (narrow ? 40 : ROW_H / 2);
             const xPos = x(nPos);
             return (
               <g
@@ -50,12 +52,12 @@ function SplitBars(props: {
                   setHover({ i, x: e.clientX - box.left, y: e.clientY - box.top });
                 }}
               >
-                <rect x={0} y={cy - ROW_H / 2} width={W} height={ROW_H} fill="transparent" />
-                <text x={0} y={cy - 2} className="label-strong">{p.label}</text>
-                <text x={0} y={cy + 13}>{props.groups[p.key]} patients · {pct(props.rates[p.key], 0)} parasitées</text>
+                <rect x={0} y={i * ROW_H} width={W} height={ROW_H} fill="transparent" />
+                <text x={0} y={narrow ? cy - 21 : cy - 2} className="label-strong">{p.label}</text>
+                <text x={narrow ? W : 0} y={narrow ? cy - 21 : cy + 13} textAnchor={narrow ? "end" : "start"}>{props.groups[p.key]} patients · {pct(props.rates[p.key], 0)} parasitées</text>
                 {/* 2 px d'espace entre les deux segments */}
-                <rect x={x(0)} y={cy - BAR_H / 2} width={Math.max(xPos - x(0) - 1, 0)} height={BAR_H} rx={3} fill="var(--seq-4)" />
-                <rect x={xPos + 1} y={cy - BAR_H / 2} width={Math.max(x(n) - xPos - 1, 0)} height={BAR_H} rx={3} fill="var(--seq-2)" />
+                <rect x={x(0)} y={cy - BAR_H / 2} width={Math.max(xPos - x(0) - 1, 0)} height={BAR_H} rx={3} fill="var(--seq-4)" className="grow-x" />
+                <rect x={xPos + 1} y={cy - BAR_H / 2} width={Math.max(x(n) - xPos - 1, 0)} height={BAR_H} rx={3} fill="var(--seq-2)" className="grow-x late" />
                 <text x={x(n) + 8} y={cy + 4} className="label-strong">{int(n)}</text>
               </g>
             );
@@ -97,10 +99,10 @@ export function DataPage() {
       </div>
 
       <div className="tiles">
-        <div className="tile"><span className="value">{int(counts.eligible)}</span><span className="label">cellules utilisées</span></div>
-        <div className="tile"><span className="value">{counts.patients}</span><span className="label">patients ({(data.catalog.cohort ?? "").replace(/^\d+ patients : /, "")})</span></div>
-        <div className="tile"><span className="value">{data.n_features}</span><span className="label">features par cellule (version {data.feature_version})</span></div>
-        <div className="tile"><span className="value">{counts.duplicates + counts.unreadable + counts.label_conflicts}</span><span className="label">images écartées (illisibles, doublons, conflits)</span></div>
+        <div className="tile"><span className="value"><CountUp value={int(counts.eligible)} /></span><span className="label">cellules utilisées</span></div>
+        <div className="tile"><span className="value"><CountUp value={counts.patients} /></span><span className="label">patients ({(data.catalog.cohort ?? "").replace(/^\d+ patients : /, "")})</span></div>
+        <div className="tile"><span className="value"><CountUp value={data.n_features} /></span><span className="label">features par cellule (version {data.feature_version})</span></div>
+        <div className="tile"><span className="value"><CountUp value={counts.duplicates + counts.unreadable + counts.label_conflicts} /></span><span className="label">images écartées (illisibles, doublons, conflits)</span></div>
       </div>
 
       <Card

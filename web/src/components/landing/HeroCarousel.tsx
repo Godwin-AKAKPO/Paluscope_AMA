@@ -66,22 +66,29 @@ export function HeroCarousel() {
       className="relative"
       aria-roledescription="carrousel"
       aria-label="Le paludisme en quatre images"
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      onFocus={() => setHover(true)}
+      // Seule la souris met en pause : au doigt, « survol » et focus resteraient actifs
+      // après un simple appui, et le carrousel ne repartirait plus.
+      onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
+      onPointerLeave={() => setHover(false)}
+      onFocus={(e) => e.target.matches(":focus-visible") && setHover(true)}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setHover(false)}
     >
-      <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] bg-paper-2 shadow-[0_40px_100px_-50px_rgba(60,20,30,0.45)] sm:aspect-[16/9] lg:aspect-[2/1]">
+      <motion.div
+        onPanEnd={(_, info) => {
+          if (Math.abs(info.offset.x) > 50 && Math.abs(info.offset.x) > Math.abs(info.offset.y)) go(index + (info.offset.x < 0 ? 1 : -1));
+        }}
+        className="relative aspect-[4/3] touch-pan-y overflow-hidden rounded-[28px] bg-paper-2 shadow-[0_40px_100px_-50px_rgba(60,20,30,0.45)] sm:aspect-[16/9] lg:aspect-[2/1]">
         <AnimatePresence initial={false}>
           <motion.img
             key={slide.src}
             src={slide.src}
             alt={slide.alt}
             className="absolute inset-0 h-full w-full object-cover"
-            initial={{ opacity: 0, scale: reduce ? 1 : 1.08 }}
-            animate={{ opacity: 1, scale: reduce ? 1 : 1.0 }}
+            initial={{ opacity: 0, scale: reduce ? 1 : 1.18, x: reduce ? 0 : index % 2 ? "2.5%" : "-2.5%" }}
+            animate={{ opacity: 1, scale: reduce ? 1 : 1.04, x: 0 }}
             exit={{ opacity: 0 }}
-            transition={{ opacity: { duration: 1.1, ease }, scale: { duration: DURATION / 1000 + 1.2, ease: "linear" } }}
+            transition={{ opacity: { duration: 1.1, ease }, scale: { duration: DURATION / 1000 + 1.2, ease: "linear" }, x: { duration: DURATION / 1000 + 1.2, ease: "linear" } }}
+            draggable={false}
             decoding="async"
             fetchPriority={index === 0 ? "high" : "auto"}
           />
@@ -108,7 +115,7 @@ export function HeroCarousel() {
             </motion.div>
           </AnimatePresence>
         </div>
-      </div>
+      </motion.div>
 
       {/* Commandes : une barre par image (cliquable) et le bouton pause */}
       <div className="mt-5 flex items-center gap-4">

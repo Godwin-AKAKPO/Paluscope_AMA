@@ -2,16 +2,37 @@
 // le paludisme en quatre images.
 import { motion } from "framer-motion";
 import { ArrowDown, ArrowRight } from "lucide-react";
+import { Fragment } from "react";
 import { hero, site } from "../../data/content";
+import { CountUp } from "../CountUp";
 import { Container } from "./Container";
+import { FloatingCells } from "./FloatingCells";
 import { HeroCarousel } from "./HeroCarousel";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
+/** Les mots du titre montent l'un après l'autre. */
+function Words({ text, from = 0 }: { text: string; from?: number }) {
+  return text.split(" ").map((word, i) => (
+    <Fragment key={i}>
+      {i > 0 && " "}
+      <motion.span
+        className="inline-block"
+        initial={{ opacity: 0, y: "0.6em" }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 0.1 + 0.09 * (from + i), ease }}
+      >
+        {word}
+      </motion.span>
+    </Fragment>
+  ));
+}
+
 export function Hero() {
   return (
     <section id="top" aria-labelledby="hero-title" className="relative overflow-hidden pt-28 sm:pt-36">
-      <Container>
+      <FloatingCells />
+      <Container className="relative">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
             <motion.p
@@ -23,17 +44,16 @@ export function Hero() {
               <span className="h-1.5 w-1.5 rounded-full bg-carmin" aria-hidden="true" />
               {hero.eyebrow}
             </motion.p>
-            <motion.h1
+            <h1
               id="hero-title"
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, delay: 0.1, ease }}
               className="font-display text-[clamp(2.6rem,6.4vw,6.2rem)] font-bold leading-[1.0] tracking-[-0.04em] text-ink"
             >
-              {hero.title}
+              <Words text={hero.title} />
               <br />
-              <span className="text-carmin">{hero.titleAccent}</span>
-            </motion.h1>
+              <span className="text-carmin">
+                <Words text={hero.titleAccent} from={hero.title.split(" ").length} />
+              </span>
+            </h1>
           </div>
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -71,12 +91,12 @@ export function Hero() {
         </motion.div>
 
         <div className="mt-10 flex flex-col gap-8 border-t border-line pt-8 lg:flex-row lg:items-center lg:justify-between">
-          <dl className="grid grid-cols-3 gap-6 sm:flex sm:gap-14">
+          <dl className="grid grid-cols-3 gap-4 sm:flex sm:gap-14">
             {hero.facts.map((f) => (
               <div key={f.label}>
                 <dt className="sr-only">{f.label}</dt>
                 <dd className="m-0">
-                  <span className="block font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{f.value}</span>
+                  <span className="block whitespace-nowrap font-display text-2xl min-[400px]:text-3xl font-semibold tracking-tight text-ink sm:text-4xl"><CountUp value={f.value} /></span>
                   <span className="mt-1 block text-xs leading-snug text-muted">{f.label}</span>
                 </dd>
               </div>

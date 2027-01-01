@@ -1,6 +1,7 @@
 // Petits composants d'interface des pages Phase 0 et Phase 1 : en-tête de page,
 // cartes d'indicateur, panneaux de texte, encadrés d'alerte.
 import type { ReactNode } from "react";
+import { CountUp } from "../components/CountUp";
 
 /** En-tête de page : surtitre (phase, étape), titre, sous-titre. */
 export function PhaseIntro(props: { eyebrow: string; title: string; subtitle?: ReactNode }) {
@@ -19,7 +20,7 @@ export function Kpi(props: { label: string; value: ReactNode; badge: ReactNode; 
   return (
     <div className="kpi">
       <span className="kpi-label">{props.label}</span>
-      <span className="kpi-value">{props.value}</span>
+      <span className="kpi-value"><CountUp value={props.value} /></span>
       <span className={`badge badge-${props.tone ?? "clean"}`}>{props.badge}</span>
     </div>
   );

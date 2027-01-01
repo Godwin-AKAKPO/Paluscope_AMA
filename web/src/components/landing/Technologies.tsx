@@ -16,7 +16,7 @@ const lookup: Record<string, SimpleIcon | undefined> = {
 
 export function Technologies() {
   return (
-    <section aria-labelledby="tech-titre" className="border-y border-line bg-white py-28 sm:py-36">
+    <section aria-labelledby="tech-titre" className="border-y border-line bg-white py-20 sm:py-36">
       <Container>
         <SectionHeading id="tech-titre" eyebrow={technologies.eyebrow} title={technologies.title} />
         <ul className="mt-16 grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-line bg-line sm:grid-cols-3 lg:grid-cols-6">

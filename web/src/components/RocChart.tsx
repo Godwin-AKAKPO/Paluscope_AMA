@@ -10,9 +10,10 @@
 //
 // Les courbes sont très proches du coin : le mode « Zoom » agrandit la zone
 // FPR 0–0,2 × TPR 0,8–1 pour voir les différences.
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type { ModelCard } from "../api/client";
 import { fmt, pct } from "../lib/format";
+import { useChart } from "../hooks/useChart";
 import { modelColor } from "../lib/models";
 import { linear, ticks, tprAt } from "../lib/scale";
 import type { Partition } from "./CriteriaStrips";
@@ -20,8 +21,7 @@ import { Segmented, Tooltip, TooltipRow } from "./ui";
 
 type Zoom = "full" | "zoom";
 
-const W = 560;
-const H = 440;
+const MAX_W = 560;
 const M = { left: 52, right: 16, top: 12, bottom: 44 };
 
 const VIEWS: Record<Zoom, { x: [number, number]; y: [number, number]; step: number }> = {
@@ -33,7 +33,8 @@ export function RocChart(props: { cards: ModelCard[]; partition: Partition; cham
   const [zoom, setZoom] = useState<Zoom>("zoom");
   const [focus, setFocus] = useState<string | null>(null); // modèle mis en avant (légende)
   const [cursor, setCursor] = useState<{ fpr: number; px: number; py: number } | null>(null);
-  const ref = useRef<HTMLDivElement>(null);
+  const { ref, W } = useChart(MAX_W);
+  const H = Math.round(Math.max(320, W * 0.785));
 
   const view = VIEWS[zoom];
   const x = linear(view.x, [M.left, W - M.right]);
@@ -135,7 +136,9 @@ export function RocChart(props: { cards: ModelCard[]; partition: Partition; cham
             />
             {curves.map((c) => (
               <path
-                key={c.id}
+                key={`${c.id}-${zoom}`}
+                className="draw"
+                pathLength={1}
                 d={path(c.roc.fpr, c.roc.tpr)}
                 fill="none"
                 stroke={modelColor(c.id)}

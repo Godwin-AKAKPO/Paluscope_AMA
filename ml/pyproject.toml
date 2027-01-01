@@ -20,6 +20,7 @@ dependencies = [
     "pyarrow>=14.0",       # lecture/écriture Parquet
     "pyyaml>=6.0",         # fichiers de configuration
     "kagglehub>=0.3",      # téléchargement du dataset NIH depuis Kaggle (make dataset)
+    "matplotlib>=3.8",     # figures de la Phase 3 (PCA, clusterings, dérive)
 ]
 
 # Commandes installées dans le .venv (équivalent de `python -m ...`).
@@ -27,6 +28,9 @@ dependencies = [
 paluscope-build-dataset = "paluscope_ml.build_dataset:main"
 paluscope-train = "paluscope_ml.train:main"
 paluscope-download-data = "paluscope_ml.download_data:main"
+paluscope-phase3-explore = "paluscope_ml.phase3.explore:main"
+paluscope-phase3-external = "paluscope_ml.phase3.build_external:main"
+paluscope-phase3-transfer = "paluscope_ml.phase3.transfer:main"
 
 [tool.uv.sources]
 paluscope-core = { workspace = true }

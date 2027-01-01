@@ -7,7 +7,7 @@ import { Reveal } from "./Reveal";
 
 export function FinalCta() {
   return (
-    <section aria-labelledby="cta-titre" className="bg-ink py-28 text-paper sm:py-40">
+    <section aria-labelledby="cta-titre" className="bg-ink py-20 text-paper sm:py-40">
       <Container className="text-center">
         <Reveal>
           <h2 id="cta-titre" className="mx-auto max-w-4xl font-display font-semibold text-5xl leading-[1.02] tracking-tight sm:text-7xl">

@@ -4,10 +4,10 @@
 # Usage : `make <cible>`. `make help` liste les cibles.
 # Chaque commande passe par `uv run`, qui utilise automatiquement le .venv du dépôt.
 
-.PHONY: help install data-download dataset dataset-quick train api web web-install test lint format clean-models
+.PHONY: help install data-download dataset dataset-quick train phase3-explore phase3-external phase3-transfer phase3-web api web web-install test lint format clean-models
 
 help:  ## Affiche cette aide
-	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
 
 install:  ## Crée le .venv et installe toutes les dépendances (core + ml + api + dev)
 	uv sync
@@ -25,6 +25,18 @@ dataset-quick: data-download  ## Variante rapide : 300 images par classe (pour e
 # ses messages en mémoire quand la sortie est redirigée vers un fichier).
 train:  ## Entraîne les 6 modèles, les évalue et désigne le champion
 	PYTHONUNBUFFERED=1 uv run paluscope-train --config ml/configs/training.yaml
+
+phase3-explore:  ## Phase 3, points 1 à 3 : PCA, clusterings, images atypiques sur NIH (~2 min)
+	uv run paluscope-phase3-explore
+
+phase3-external:  ## Phase 3, points 4 et 5 : découpe les photos ougandaises et calcule les features
+	uv run paluscope-phase3-external
+
+phase3-transfer:  ## Phase 3, points 6 à 8 : dérive, test hors de NIH, normalisation des couleurs
+	uv run paluscope-phase3-transfer
+
+phase3-web:  ## Phase 3 : copie les résultats vers les pages du site
+	uv run python web/scripts/export_phase3.py
 
 api:  ## Lance l'API en mode développement → http://localhost:8000/docs
 	uv run uvicorn paluscope_api.main:app --reload --port 8000

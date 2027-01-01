@@ -422,3 +422,168 @@ img.pixelated { image-rendering: pixelated; }
   .protocol { grid-template-columns: 1fr; }
   .protocol-step:not(:last-child)::after { content: "↓"; right: 50%; top: auto; bottom: -15px; transform: translateX(50%); }
 }
+
+/* =============================================================================
+   Petits écrans
+   ========================================================================== */
+/* Un élément de grille refuse par défaut d'être plus étroit que son contenu : un nom
+   de fichier ou un tableau large poussait toute la page hors de l'écran. */
+:where(main, .card, .stack, .chart-block, .chart-grid, .step-grid, .field, .pair-item, .phase-section-title, .info-panel,
+  .problem-card, .reading-card, .gallery-item, .step-figure, .side-panel, .kpi, .criterion, .cm, .grid-2, .grid-3) > * { min-width: 0; }
+:where(.card) > div { min-width: 0; }
+.card, .stack, .field, .info-panel, .pair-item, .side-panel, .step-figure, .chart-block, .phase-section-title, .content > main { grid-template-columns: minmax(0, 1fr); }
+.field select { width: 100%; text-overflow: ellipsis; }
+.dropzone strong, p, li, dd, .step-title { overflow-wrap: anywhere; }
+:where(p, li, dd) code { white-space: normal; }
+
+@media (max-width: 900px) {
+  /* Doigt plutôt que souris : cibles d'au moins 40 px, et 16 px dans les champs
+     (en dessous, l'iPhone zoome tout seul sur la page). */
+  .btn, .app-header .tab { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+  .seg button { min-height: 38px; padding: 6px 14px; }
+  select { min-height: 44px; font-size: 16px; max-width: 100%; }
+  .range { height: 32px; }
+  .appnav { height: calc(100dvh - 108px); visibility: hidden; transition: transform .25s, visibility .25s; }
+  .appnav.open { visibility: visible; box-shadow: 0 30px 60px -20px rgba(60, 20, 30, 0.35); }
+}
+@media (max-width: 1280px) {
+  /* Panneau purement informatif : après le contenu. Celui de la Phase 0 (curseur) reste devant. */
+  .phase-aside-1 { order: 1; padding: 0 0 48px; }
+  .content.with-aside:has(.phase-aside-1) > main { padding-top: 32px; padding-bottom: 32px; }
+}
+@media (max-width: 700px) {
+  main { padding-bottom: 56px; }
+  .content { padding: 0 16px; }
+  .app-header .app-header-inner { padding-left: 16px; padding-right: 16px; }
+  .page-intro p { font-size: 1rem; }
+  .kpi-row, .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kpi, .tile { padding: 14px; border-radius: 18px; }
+  .kpi-value { font-size: 1.45rem; }
+  .tile .value { font-size: 1.6rem; }
+  .kpi-label { font-size: 0.66rem; letter-spacing: 0.03em; }
+  .badge { border-radius: 10px; font-size: 0.72rem; }
+  .info-panel { padding: 14px 16px; }
+  .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+  .gallery-item .btn-primary { padding: 8px 10px; font-size: 0.82rem; }
+  .step-figure .step-title, .cell-label { min-height: 0; }
+  .step-figure img { max-width: 340px; }
+  .pair-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .pair-item img { width: 100%; height: auto; }
+  .pager { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .pager-link { padding: 12px; gap: 6px; font-size: 0.88rem; }
+  .pager-link.next { grid-column: 2; }
+  .cm-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .cm-grid .rowhdr { padding: 0 6px 0 0; justify-content: flex-start; text-align: left; }
+  .status { border-radius: 16px; }
+  .wide-only { display: none; }
+  .text-table { min-width: 560px; }
+  .coming-soon { padding: 28px 20px; }
+  .ranking :is(td, th) { white-space: normal; padding: 8px 6px; }
+  th, td { padding: 10px 8px; }
+  /* Tableau plus large que l'écran : il défile, et sa première colonne reste visible. */
+  .table-wrap { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .table-wrap table:not(.ranking) :is(th, td):first-child { position: sticky; left: 0; background: var(--surface); z-index: 1; }
+}
+.cm-cell .tag { white-space: nowrap; }
+
+/* =============================================================================
+   Animations
+   Toutes sont dans ce bloc : rien ne bouge si l'utilisateur a demandé de réduire
+   les animations, et le contenu est alors visible tout de suite.
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  :root { --ease: cubic-bezier(0.22, 1, 0.36, 1); }
+
+  /* Cartes : elles montent quand on les atteint (hooks/useRevealCards.ts) */
+  @keyframes rise { from { opacity: 0; transform: translateY(28px) scale(0.985); } to { opacity: 1; transform: none; } }
+  .reveal { opacity: 0; }
+  .reveal.in { animation: rise .7s var(--ease) var(--delay, 0ms) both; }
+
+  /* Images de cellules : la mise au point d'un microscope */
+  @keyframes focus { from { opacity: 0; filter: blur(14px); transform: scale(1.08); } to { opacity: 1; filter: blur(0); transform: none; } }
+  .step-figure img, .cell-frame img, .pair-item img, .preview { animation: focus .9s var(--ease) both; }
+  .cell-frame img { transition: scale .6s var(--ease); }
+
+  /* Graphiques : ils se construisent à l'arrivée à l'écran (hooks/useChart.ts) */
+  .chart .grow-x, .chart .grow-y { transform-box: fill-box; transition: transform 1s var(--ease); }
+  .chart .grow-x { transform-origin: left center; }
+  .chart .grow-x.from-right { transform-origin: right center; }
+  .chart .grow-x.late { transition-delay: .35s; }
+  .chart .grow-y { transform-origin: center bottom; }
+  .chart:not(.seen) .grow-x { transform: scaleX(0); }
+  .chart:not(.seen) .grow-y { transform: scaleY(0); }
+  @keyframes draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+  .chart:not(.seen) .draw { opacity: 0; }
+  .chart.seen .draw { animation: draw 1.6s var(--ease); }
+  @keyframes pop { from { opacity: 0; } to { opacity: 1; } }
+  .chart:not(.seen) .pop { opacity: 0; }
+  .chart.seen .pop { animation: pop .5s ease both; }
+  .chart circle:not(.pop) { transition: cx .7s var(--ease), cy .7s var(--ease); }
+  @keyframes spin-in { from { opacity: 0; transform: rotate(-70deg) scale(.85); } to { opacity: 1; transform: none; } }
+  .donut { animation: spin-in 1.1s var(--ease) both; }
+
+  /* Réponses au toucher et à la souris */
+  .btn, .tab, .seg button, .appnav-item, .pager-link { transition: transform .2s var(--ease), background .25s, color .25s, border-color .2s, box-shadow .25s; }
+  .btn:active:not(:disabled), .tab:active, .seg button:active, .pager-link:active { transform: scale(.96); }
+  .pager-link svg { transition: transform .3s var(--ease); }
+  @media (hover: hover) {
+    .kpi, .tile, .problem-card, .reading-card { transition: transform .35s var(--ease), box-shadow .35s; }
+    .kpi:hover, .tile:hover, .problem-card:hover, .reading-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -28px rgba(60, 20, 30, 0.45); }
+    .gallery-item:hover .cell-frame img { scale: 1.07; }
+    .pager-link.next:hover svg { transform: translateX(5px); }
+    .pager-link.prev:hover svg { transform: translateX(-5px); }
+    .cm-cell { transition: transform .25s var(--ease); }
+    .cm-cell:hover { transform: scale(1.04); }
+  }
+  /* API connectée : le point respire */
+  @keyframes breathe { 50% { opacity: .45; } }
+  .pill .dot { animation: breathe 2.4s ease-in-out infinite; }
+
+  /* Page d'accueil */
+  @keyframes drift {
+    from { transform: translate(0, 0) rotate(0deg); }
+    33% { transform: translate(26px, -34px) rotate(24deg); }
+    66% { transform: translate(-22px, 22px) rotate(-16deg); }
+    to { transform: translate(0, 0) rotate(0deg); }
+  }
+  .floating-cell { animation: drift 20s ease-in-out infinite; }
+  .floating-parasite { animation: breathe 2.8s ease-in-out infinite; }
+  @keyframes travel { from { left: 8%; opacity: 0; } 6%, 92% { opacity: 1; } to { left: 92%; opacity: 0; } }
+  .pipeline-dot { animation: travel 6s linear infinite; box-shadow: 0 0 0 5px rgba(158, 27, 50, 0.14); }
+  @keyframes step-on { 0%, 18%, 100% { border-color: #e6e0d9; color: #141414; box-shadow: none; } 7% { border-color: #9e1b32; color: #9e1b32; box-shadow: 0 0 0 6px rgba(158, 27, 50, 0.08); } }
+  .pipeline-step { animation: step-on 6s ease-in-out infinite; }
+}
+
+/* Quatre indicateurs sur un écran moyen : 2 × 2 plutôt que 3 + 1 orphelin. */
+@media (max-width: 1500px) {
+  .kpi-row:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Phase 3 : vignettes de cellules et photos entières. */
+.crop-grid { display: grid; gap: 16px 12px; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
+.crop { margin: 0; display: grid; gap: 6px; align-content: start; font-size: 0.78rem; line-height: 1.4; color: var(--text-secondary, #5f5a55); }
+.crop img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #000; border-radius: 14px; }
+.photo-figure { margin: 0; }
+.photo-figure img { width: 100%; max-width: none; height: auto; border-radius: 16px; }
+.card td.num, .card th.num { text-align: right; }
+@media (prefers-reduced-motion: no-preference) { .crop img { animation: focus .9s var(--ease) both; } }
+.wrap-table :is(th, td) { white-space: normal; }
+main .card a:not([class]) { color: #9e1b32; text-decoration: underline; text-underline-offset: 3px; }
+.wrap-table td.num { white-space: nowrap; }
+
+/* Phase 3 : essayer le découpage. */
+.file-input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.dropzone:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+.example-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.example { font: inherit; font-size: 0.86rem; padding: 6px 14px 6px 6px; display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid #e6e0d9; border-radius: 14px; cursor: pointer; }
+.example img { width: 72px; height: 54px; object-fit: cover; border-radius: 10px; }
+.example[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.seg-photo { position: relative; border-radius: 16px; overflow: hidden; background: #000; }
+.seg-photo img { display: block; width: 100%; height: auto; }
+.seg-photo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.seg-region { cursor: pointer; }
+.seg-crops { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); grid-auto-rows: max-content; max-height: 440px; overflow-y: auto; padding: 3px; }
+.seg-crops button { padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #000; cursor: pointer; }
+.seg-crops img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; display: block; }
+.seg-crops button[aria-pressed="true"] { outline: 3px solid var(--accent); }
+@media (prefers-reduced-motion: no-preference) { .seg-region { animation: pop .45s ease both; transition: fill-opacity .2s; } }

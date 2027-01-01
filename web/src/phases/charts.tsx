@@ -1,8 +1,9 @@
 // Graphiques SVG des pages Phase 0 et Phase 1 (ils remplacent Plotly et Matplotlib
-// des apps Streamlit, sans bibliothèque). Chaque graphique a un viewBox fixe et
-// s'adapte à la largeur de sa carte. Survoler un élément affiche sa valeur (<title>).
+// des apps Streamlit, sans bibliothèque). Chaque graphique est
+// redessiné à la largeur de sa carte (useChart) : le texte reste lisible sur téléphone. Survoler un élément affiche sa valeur (<title>).
 import type { ReactNode } from "react";
 import { int } from "../lib/format";
+import { useChart } from "../hooks/useChart";
 import { linear } from "../lib/scale";
 
 const nfDec = (d: number) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: d });
@@ -78,7 +79,8 @@ export function ScatterChart(props: {
   yLabel: string;
   height?: number;
 }) {
-  const f: Frame = { W: 640, H: props.height ?? 340, M: { l: 56, r: 14, t: 10, b: 46 } };
+  const { ref, W } = useChart(640);
+  const f: Frame = { W, H: props.height ?? (W < 480 ? 280 : 340), M: { l: 56, r: 14, t: 10, b: 46 } };
   const xs = props.points.map((p) => p[0]);
   const ys = props.points.map((p) => p[1]);
   const xd: [number, number] = [Math.min(...xs), Math.max(...xs)];
@@ -87,11 +89,11 @@ export function ScatterChart(props: {
   const x = linear(pad(xd), [f.M.l, f.W - f.M.r]);
   const y = linear(pad(yd), [f.H - f.M.b, f.M.t]);
   return (
-    <div className="chart">
+    <div className="chart" ref={ref}>
       <svg viewBox={`0 0 ${f.W} ${f.H}`} role="img" aria-label={`${props.yLabel} selon ${props.xLabel}`}>
-        <Axes f={f} x={x} y={y} xTicks={niceTicks(...pad(xd))} yTicks={niceTicks(...pad(yd))} xLabel={props.xLabel} yLabel={props.yLabel} />
+        <Axes f={f} x={x} y={y} xTicks={niceTicks(...pad(xd), W < 480 ? 4 : 5)} yTicks={niceTicks(...pad(yd))} xLabel={props.xLabel} yLabel={props.yLabel} />
         {props.points.map((p, i) => (
-          <circle key={i} cx={x(p[0])} cy={y(p[1])} r={3} fill={props.colors[p[2]]} fillOpacity={0.6}>
+          <circle key={i} cx={x(p[0])} cy={y(p[1])} r={3} fill={props.colors[p[2]]} fillOpacity={0.6} className="pop" style={{ animationDelay: `${(i % 12) * 50}ms` }}>
             <title>{`${props.xLabel} : ${p[0]} · ${props.yLabel} : ${p[1]}`}</title>
           </circle>
         ))}
@@ -120,7 +122,8 @@ export function ScatterContinuous(props: {
   yLabel: string;
   cLabel: string;
 }) {
-  const f: Frame = { W: 720, H: 380, M: { l: 64, r: 96, t: 10, b: 46 } };
+  const { ref, W } = useChart(720);
+  const f: Frame = { W, H: W < 480 ? 320 : 380, M: { l: W < 480 ? 54 : 64, r: W < 480 ? 62 : 96, t: 10, b: 46 } };
   const fin = (a: number[]) => a.filter((v) => v != null && Number.isFinite(v));
   const ext = (a: number[]): [number, number] => {
     const v = fin(a);
@@ -136,29 +139,29 @@ export function ScatterContinuous(props: {
   const tOf = (v: number) => (flat ? 1 : (v - c0) / (c1 - c0));
   const x = linear(xd, [f.M.l, f.W - f.M.r]);
   const y = linear(yd, [f.H - f.M.b, f.M.t]);
-  const barX = f.W - f.M.r + 24;
+  const barX = f.W - f.M.r + (W < 480 ? 12 : 24);
   const barY = linear(flat ? [c0 - 1, c0] : [c0, c1], [f.H - f.M.b, f.M.t + 20]);
   const hasMissing = props.c.some((v) => v == null || !Number.isFinite(v));
   return (
-    <div className="chart">
+    <div className="chart" ref={ref}>
       <svg viewBox={`0 0 ${f.W} ${f.H}`} role="img" aria-label={`${props.yLabel} selon ${props.xLabel}`}>
         <defs>
           <linearGradient id="viridis-bar" x1="0" y1="1" x2="0" y2="0">
             {VIRIDIS.map((col, i) => <stop key={col} offset={i / (VIRIDIS.length - 1)} stopColor={col} />)}
           </linearGradient>
         </defs>
-        <Axes f={f} x={x} y={y} xTicks={niceTicks(...xd)} yTicks={niceTicks(...yd)} xLabel={props.xLabel} yLabel={props.yLabel} />
+        <Axes f={f} x={x} y={y} xTicks={niceTicks(...xd, W < 480 ? 3 : 5)} yTicks={niceTicks(...yd)} xLabel={props.xLabel} yLabel={props.yLabel} />
         {props.x.map((xv, i) => {
           const yv = props.y[i];
           if (xv == null || yv == null || !Number.isFinite(xv) || !Number.isFinite(yv)) return null;
           return (
             <circle key={i} cx={x(xv)} cy={y(yv)} r={3}
-                    fill={props.c[i] == null || !Number.isFinite(props.c[i]) ? "#b8b2ab" : viridis(tOf(props.c[i]))} fillOpacity={0.7}>
+                    fill={props.c[i] == null || !Number.isFinite(props.c[i]) ? "#b8b2ab" : viridis(tOf(props.c[i]))} fillOpacity={0.7} className="pop" style={{ animationDelay: `${(i % 12) * 50}ms` }}>
               <title>{`${props.xLabel} : ${nfDec(4).format(xv)} · ${props.yLabel} : ${nfDec(4).format(yv)} · ${props.cLabel} : ${props.c[i] == null ? "—" : nfDec(3).format(props.c[i])}`}</title>
             </circle>
           );
         })}
-        <text x={barX - 4} y={f.M.t + 10} className="label-strong">{props.cLabel}</text>
+        <text x={f.W} y={f.M.t + 10} textAnchor="end" className="label-strong">{props.cLabel}</text>
         <rect x={barX} y={f.M.t + 20} width={14} height={f.H - f.M.b - f.M.t - 20} fill="url(#viridis-bar)" rx={3} />
         {(flat ? [c0] : niceTicks(c0, c1, 4)).map((t) => (
           <text key={t} x={barX + 20} y={barY(t) + 4}>{nfDec(2).format(t)}</text>
@@ -171,6 +174,24 @@ export function ScatterContinuous(props: {
   );
 }
 
+/** Texte centré, coupé entre les mots pour tenir dans `width` (SVG ne le fait pas seul).
+ *  `up` : les lignes s'empilent vers le haut, la dernière reste à `y`. */
+function WrappedText(props: { x: number; y: number; width: number; text: string; up?: boolean; fill?: string }) {
+  const room = Math.max(6, Math.floor(props.width / 6.4)); // environ 6,4 px par caractère à 12 px
+  const lines: string[] = [];
+  for (const word of props.text.split(" ")) {
+    const last = lines[lines.length - 1];
+    if (last !== undefined && `${last} ${word}`.length <= room) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+  }
+  const first = props.up ? props.y - (lines.length - 1) * 14 : props.y;
+  return (
+    <text textAnchor="middle" className="label-strong" style={props.fill ? { fill: props.fill } : undefined}>
+      {lines.map((line, i) => <tspan key={i} x={props.x} y={first + i * 14}>{line}</tspan>)}
+    </text>
+  );
+}
+
 /** Barres verticales (avec texte au-dessus ou dans la barre). */
 export function VBarChart(props: {
   items: { label: string; value: number; color: string; text?: string }[];
@@ -180,7 +201,8 @@ export function VBarChart(props: {
   height?: number;
   title?: string;
 }) {
-  const f: Frame = { W: 480, H: props.height ?? 300, M: { l: 64, r: 12, t: props.title ? 34 : 26, b: 40 } };
+  const { ref, W } = useChart(480, 240);
+  const f: Frame = { W, H: props.height ?? 300, M: { l: 64, r: 12, t: props.title ? 34 : 26, b: 40 } };
   const max = Math.max(...props.items.map((i) => i.value));
   const yd = props.yDomain ?? [0, max * 1.15 || 1];
   const y = linear(yd, [f.H - f.M.b, f.M.t]);
@@ -189,7 +211,7 @@ export function VBarChart(props: {
   const x = linear([0, 1], [0, 1]);
   const clampY = (v: number) => Math.min(f.H - f.M.b, Math.max(f.M.t, y(v)));
   return (
-    <div className="chart">
+    <div className="chart" ref={ref}>
       <svg viewBox={`0 0 ${f.W} ${f.H}`} role="img" aria-label={props.title ?? props.yLabel}>
         {props.title && <text x={f.W / 2} y={14} textAnchor="middle" className="label-strong">{props.title}</text>}
         <Axes f={f} x={x} y={y} yTicks={niceTicks(yd[0], yd[1], 4)} yLabel={props.yLabel} />
@@ -198,15 +220,13 @@ export function VBarChart(props: {
           const top = clampY(it.value);
           return (
             <g key={it.label}>
-              <rect x={cx - bw / 2} y={top} width={bw} height={f.H - f.M.b - top} rx={6} fill={it.color}>
+              <rect x={cx - bw / 2} y={top} width={bw} height={f.H - f.M.b - top} rx={6} fill={it.color} className="grow-y">
                 <title>{`${it.label} : ${it.text ?? it.value}`}</title>
               </rect>
               <text x={cx} y={f.H - f.M.b + 18} textAnchor="middle" className="label-strong">{it.label}</text>
               {it.text && (
-                <text x={cx} y={props.textInside ? top + 18 : top - 8} textAnchor="middle"
-                      className="label-strong" style={props.textInside ? { fill: "#fff" } : undefined}>
-                  {it.text}
-                </text>
+                <WrappedText x={cx} y={props.textInside ? top + 18 : top - 8} width={props.textInside ? bw : band}
+                             text={it.text} up={!props.textInside} fill={props.textInside ? "#fff" : undefined} />
               )}
             </g>
           );
@@ -222,13 +242,15 @@ export function HBarChart(props: {
   xMax: number;
   xLabel: string;
 }) {
-  const f: Frame = { W: 640, H: 300, M: { l: 150, r: 20, t: 16, b: 44 } };
+  const { ref, W } = useChart(640);
+  const narrow = W < 480; // libellé au-dessus de la barre
+  const f: Frame = { W, H: 300, M: { l: narrow ? 4 : 150, r: 20, t: 16, b: 44 } };
   const x = linear([0, props.xMax], [f.M.l, f.W - f.M.r]);
   const band = (f.H - f.M.t - f.M.b) / props.items.length;
   return (
-    <div className="chart">
+    <div className="chart" ref={ref}>
       <svg viewBox={`0 0 ${f.W} ${f.H}`} role="img" aria-label={props.xLabel}>
-        {niceTicks(0, props.xMax, 5).map((t) => (
+        {niceTicks(0, props.xMax, narrow ? 3 : 5).map((t) => (
           <g key={t}>
             <line className="gridline" x1={x(t)} x2={x(t)} y1={f.M.t} y2={f.H - f.M.b} />
             <text x={x(t)} y={f.H - f.M.b + 18} textAnchor="middle">{tickLabel(t)}</text>
@@ -236,13 +258,13 @@ export function HBarChart(props: {
         ))}
         <text x={(f.M.l + f.W - f.M.r) / 2} y={f.H - 6} textAnchor="middle">{props.xLabel}</text>
         {props.items.map((it, i) => {
-          const cy = f.M.t + band * i + band / 2;
+          const cy = f.M.t + band * i + band * (narrow ? 0.64 : 0.5);
           const w = Math.max(x(it.value) - x(0), 2);
           const outside = x(0) + w + 8 + it.text.length * 6.2 < f.W;
           return (
             <g key={it.label}>
-              <text x={f.M.l - 10} y={cy + 4} textAnchor="end" className="label-strong">{it.label}</text>
-              <rect x={x(0)} y={cy - band * 0.3} width={w} height={band * 0.6} rx={6} fill={it.color}>
+              <text x={narrow ? f.M.l : f.M.l - 10} y={narrow ? cy - band * 0.3 - 8 : cy + 4} textAnchor={narrow ? "start" : "end"} className="label-strong">{it.label}</text>
+              <rect x={x(0)} y={cy - band * (narrow ? 0.24 : 0.3)} width={w} height={band * (narrow ? 0.48 : 0.6)} rx={6} fill={it.color} className="grow-x">
                 <title>{`${it.label} : ${it.text}`}</title>
               </rect>
               <text x={outside ? x(0) + w + 8 : x(0) + w - 10} y={cy + 4} textAnchor={outside ? "start" : "end"}
@@ -262,7 +284,9 @@ export function WaterfallChart(props: {
   steps: { label: string; value: number; kind: "absolute" | "relative" | "total"; text: string }[];
   colors: { absolute: string; decrease: string; total: string };
 }) {
-  const f: Frame = { W: 900, H: 340, M: { l: 64, r: 16, t: 30, b: 46 } };
+  const { ref, W } = useChart(900);
+  const narrow = W < 640; // libellés sur plusieurs lignes
+  const f: Frame = { W, H: narrow ? 360 : 340, M: { l: narrow ? 46 : 64, r: narrow ? 4 : 16, t: 30, b: narrow ? 86 : 46 } };
   let running = 0;
   const bars = props.steps.map((s) => {
     let from = 0, to = 0;
@@ -276,7 +300,7 @@ export function WaterfallChart(props: {
   const band = (f.W - f.M.l - f.M.r) / bars.length;
   const bw = band * 0.55;
   return (
-    <div className="chart">
+    <div className="chart" ref={ref}>
       <svg viewBox={`0 0 ${f.W} ${f.H}`} role="img" aria-label="Entonnoir de filtrage">
         <Axes f={f} x={linear([0, 1], [0, 1])} y={y} yTicks={niceTicks(0, max * 1.12, 5)} />
         {bars.map((b, i) => {
@@ -287,14 +311,14 @@ export function WaterfallChart(props: {
           const next = bars[i + 1];
           return (
             <g key={b.label}>
-              <rect x={cx - bw / 2} y={top} width={bw} height={h} rx={4} fill={color}>
+              <rect x={cx - bw / 2} y={top} width={bw} height={h} rx={4} fill={color} className="grow-y" style={{ transitionDelay: `${i * 180}ms` }}>
                 <title>{`${b.label} : ${b.text}`}</title>
               </rect>
               {next && (
                 <line x1={cx + bw / 2} x2={cx + band - bw / 2} y1={y(b.to)} y2={y(b.to)} stroke="var(--axis)" strokeDasharray="3 3" />
               )}
               <text x={cx} y={top - 8} textAnchor="middle" className="label-strong">{b.text}</text>
-              <text x={cx} y={f.H - f.M.b + 18} textAnchor="middle" className="label-strong">{b.label}</text>
+              <WrappedText x={cx} y={f.H - f.M.b + 18} width={band} text={b.label} />
             </g>
           );
         })}
@@ -324,7 +348,7 @@ export function DonutChart(props: {
   });
   return (
     <div style={{ display: "grid", gap: 12, justifyItems: "center" }}>
-      <svg viewBox="0 0 240 240" style={{ width: "100%", maxWidth: 260 }} role="img" aria-label="Répartition">
+      <svg viewBox="0 0 240 240" className="donut" style={{ width: "100%", maxWidth: 260 }} role="img" aria-label="Répartition">
         {arcs.map((a) => (
           <g key={a.label}>
             <path d={a.d} fill={a.color} stroke="var(--surface)" strokeWidth={2}>
@@ -361,23 +385,24 @@ export function HistogramChart(props: {
   title?: string;
   height?: number;
 }) {
-  const f: Frame = { W: 640, H: props.height ?? 280, M: { l: 64, r: 14, t: props.title ? 30 : 12, b: props.xLabel ? 46 : 30 } };
+  const { ref, W } = useChart(640, 240);
+  const f: Frame = { W, H: props.height ?? 280, M: { l: 64, r: 14, t: props.title ? 30 : 12, b: props.xLabel ? 46 : 30 } };
   const e0 = props.edges[0], e1 = props.edges[props.edges.length - 1];
   const max = Math.max(...props.series.flatMap((s) => s.counts));
   const x = linear([e0, e1], [f.M.l, f.W - f.M.r]);
   const y = linear([0, max * 1.08 || 1], [f.H - f.M.b, f.M.t]);
   return (
-    <div className="chart">
+    <div className="chart" ref={ref}>
       <svg viewBox={`0 0 ${f.W} ${f.H}`} role="img" aria-label={props.title ?? "Histogramme"}>
         {props.title && <text x={f.W / 2} y={16} textAnchor="middle" className="label-strong">{props.title}</text>}
-        <Axes f={f} x={x} y={y} xTicks={niceTicks(e0, e1, 5)} yTicks={niceTicks(0, max * 1.08 || 1, 4)} xLabel={props.xLabel} yLabel={props.yLabel} />
+        <Axes f={f} x={x} y={y} xTicks={niceTicks(e0, e1, W < 480 ? 4 : 5)} yTicks={niceTicks(0, max * 1.08 || 1, 4)} xLabel={props.xLabel} yLabel={props.yLabel} />
         {props.series.map((s) => (
           <g key={s.name}>
             {s.counts.map((c, i) => {
               const x0 = x(props.edges[i]), x1 = x(props.edges[i + 1]);
               return (
                 <rect key={i} x={x0 + 0.5} y={y(c)} width={Math.max(x1 - x0 - 1, 0.5)} height={f.H - f.M.b - y(c)}
-                      fill={s.color} fillOpacity={s.opacity ?? 1}>
+                      fill={s.color} fillOpacity={s.opacity ?? 1} className="grow-y">
                   <title>{`${s.name} · [${nfDec(3).format(props.edges[i])} ; ${nfDec(3).format(props.edges[i + 1])}[ : ${int(c)} pixels`}</title>
                 </rect>
               );

@@ -1,6 +1,6 @@
 // Ce qui pèse dans la décision : importance native des features.
 //
-// Seuls trois modèles en ont une (voir docs/comprendre/08_explicabilite.md) :
+// Seuls trois modèles en ont une (voir docs/comprendre/phase2/08_explicabilite.md) :
 //   - Forêt aléatoire et Arbre de décision : baisse d'impureté de Gini (somme = 1) ;
 //   - Régression logistique : coefficient sur features standardisées, avec un signe
 //     (+ pousse vers « parasitée », − vers « saine »).
@@ -8,23 +8,24 @@
 //
 // Pour la régression logistique, les barres partent de 0 vers la droite (carmin, +)
 // ou vers la gauche (ardoise, −). Le signe est aussi écrit, la couleur n'est pas seule.
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type { ModelCard } from "../api/client";
 import { fmt } from "../lib/format";
+import { useChart } from "../hooks/useChart";
 import { linear } from "../lib/scale";
 import { Tooltip, TooltipRow } from "./ui";
 
 const TOP_N = 15;
-const W = 620;
-const LABEL_W = 170;
-const ROW_H = 22;
+const MAX_W = 620;
 const BAR_H = 14;
 
 export function Importances({ cards }: { cards: ModelCard[] }) {
   const withImp = cards.filter((c) => c.importances.native);
   const without = cards.filter((c) => !c.importances.native);
   const [selected, setSelected] = useState(withImp[0]?.model_id ?? "");
-  const ref = useRef<HTMLDivElement>(null);
+  const { ref, W } = useChart(MAX_W);
+  const narrow = W < 480; // le nom passe au-dessus de sa barre
+  const rowH = narrow ? 36 : 22;
   const [hover, setHover] = useState<{ i: number; x: number; y: number } | null>(null);
 
   const card = withImp.find((c) => c.model_id === selected) ?? withImp[0];
@@ -39,8 +40,8 @@ export function Importances({ cards }: { cards: ModelCard[] }) {
 
   // Signé : axe symétrique autour de 0. Sinon : de 0 au maximum.
   const domain: [number, number] = signed ? [-maxAbs, maxAbs] : [0, maxAbs];
-  const x = linear(domain, [LABEL_W, W - 56]);
-  const H = rows.length * ROW_H + 8;
+  const x = linear(domain, narrow ? [signed ? 44 : 0, W - 48] : [170, W - 56]);
+  const H = rows.length * rowH + 8;
 
   return (
     <div style={{ display: "grid", gap: 10 }}>
@@ -66,7 +67,8 @@ export function Importances({ cards }: { cards: ModelCard[] }) {
           <line className="axisline" x1={x(0)} x2={x(0)} y1={0} y2={H} />
           {rows.map((r, i) => {
             const v = values[i];
-            const cy = 4 + i * ROW_H + ROW_H / 2;
+            const cy = 4 + i * rowH + (narrow ? 25 : rowH / 2);
+            const nameY = narrow ? cy - 12 : cy + 4;
             const x0 = Math.min(x(0), x(v));
             const w = Math.max(Math.abs(x(v) - x(0)), 1);
             const color = !signed || v >= 0 ? "var(--div-pos)" : "var(--div-neg)";
@@ -79,11 +81,11 @@ export function Importances({ cards }: { cards: ModelCard[] }) {
                   setHover({ i, x: e.clientX - box.left, y: e.clientY - box.top });
                 }}
               >
-                <rect x={0} y={cy - ROW_H / 2} width={W} height={ROW_H} fill="transparent" />
-                <text x={0} y={cy + 4} className="label-strong" style={{ fontFamily: "ui-monospace, monospace", fontSize: 11 }}>
+                <rect x={0} y={4 + i * rowH} width={W} height={rowH} fill="transparent" />
+                <text x={0} y={nameY} className="label-strong" style={{ fontFamily: "ui-monospace, monospace", fontSize: 11 }}>
                   {r.feature}
                 </text>
-                <rect x={x0} y={cy - BAR_H / 2} width={w} height={BAR_H} rx={3} fill={color} />
+                <rect x={x0} y={cy - BAR_H / 2} width={w} height={BAR_H} rx={3} fill={color} className={v >= 0 ? "grow-x" : "grow-x from-right"} />
                 <text
                   x={v >= 0 ? x(v) + 6 : x(v) - 6}
                   y={cy + 4}

@@ -1,0 +1,89 @@
+# =============================================================================
+# Phase 3 — Non supervisé et robustesse de domaine
+# =============================================================================
+# Lu par paluscope_ml/phase3/. Les chemins relatifs partent de la racine du dépôt.
+
+# --- Volet A : explorer NIH sans étiquettes (commande : make phase3-explore) ---
+explore:
+  dataset_dir: data/processed/nih_malaria
+  artifacts_dir: artifacts          # pour relire le champion de la Phase 2
+  output_dir: artifacts/phase3/explore
+  seed: 42
+
+  pca:
+    variance_kept: 0.90             # axes gardés pour les clusterings : 90 % de l'information
+    patients_shown: 10              # patients coloriés sur la figure (200 seraient illisibles)
+
+  kmeans:
+    k_values: [2, 3, 4, 5, 6, 7, 8]
+    silhouette_sample: 5000         # la silhouette compare toutes les paires : on échantillonne
+
+  hierarchical:                     # appliqué aux PATIENTS (moyenne de leurs cellules saines)
+    k_values: [2, 3, 4, 5, 6, 7, 8]
+    min_healthy_cells: 10           # moyenne trop instable en dessous
+
+  dbscan:
+    min_samples: 20                 # voisins nécessaires pour former une zone dense
+    eps_factors: [0.8, 0.9, 1.0, 1.1, 1.2]   # sensibilité au réglage de la distance
+
+  atypical:
+    distance_quantile: 0.995        # les 0,5 % de points les plus éloignés sur la PCA
+    board_size: 48                  # images affichées sur la planche à examiner
+
+# --- Volet B : tester ailleurs ------------------------------------------------
+# make phase3-external   découpe les photos et calcule les 78 features (points 4, 5, 8)
+# make phase3-transfer   dérive, test du champion, analyse des erreurs (points 6 à 8)
+external:
+  dataset_id: uganda_thin
+  nih_dir: data/processed/nih_malaria
+  images_dir: data/raw/uganda_thin/images
+  labels_csv: data/raw/uganda_thin/Labels-CSV.csv   # PAS Labels-YOLO : ses rectangles sont faux
+  output_dir: data/processed/uganda_thin
+
+  # Classe du CSV → rôle :
+  #   parasite  la cellule touchée est « parasitée »
+  #   ignore    globule blanc : la cellule touchée est écartée
+  #   artifact  la cellule reste « saine » mais elle est signalée (piège possible)
+  classes:
+    Parasitized cell: parasite
+    Trophozoite: parasite
+    Gametocyte: parasite
+    WBC: ignore
+    Artifact: artifact
+
+  # Tous les parasites sont-ils annotés sur chaque photo ? true / false / null (inconnu).
+  # Sinon, une cellule sans annotation n'est pas forcément saine : la spécificité devient douteuse.
+  # false : sur les photos regardées, des cellules qui semblent infectées n'ont pas de rectangle
+  # (à confirmer par un biologiste). La datasheet n'en dit rien.
+  exhaustive_annotations: false
+
+  rim: 0.03                          # liseré gardé autour de la cellule, comme dans NIH
+  min_field_cells: 5                 # photo ignorée si moins de cellules exploitables
+  workers: null
+
+transfer:
+  nih_dir: data/processed/nih_malaria
+  external_dir: data/processed/uganda_thin
+  artifacts_dir: artifacts
+  output_dir: artifacts/phase3/transfer
+  seed: 42
+  board_size: 48
+
+# --- Point 4 : fiche d'identité des jeux de données (Dataset registry) --------
+# « non précisé » plutôt qu'une supposition. La source de chaque information est notée.
+registry:
+  uganda_thin:
+    name: Lacuna Malaria Datasets — frottis minces, Ouganda
+    article: https://pmc.ncbi.nlm.nih.gov/articles/PMC11719325/
+    download: https://doi.org/10.7910/DVN/VEADSE
+    archive: Uganda/Thin_Uganda.rar
+    verified: true                   # datasheet et fichiers lus le 2026-12-30
+    license: "CC BY 4.0 (datasheet)"
+    sites: "Hôpital national de référence de Kiruddu, Ouganda (datasheet) ; Mulago aussi selon une source secondaire"
+    collected: "Août 2022 à février 2023 (datasheet) ; 4 photos portent un nom daté de juillet 2023"
+    device: "Smartphones (EXIF) : Samsung SM-G955U, 500 photos ; Xiaomi Redmi 8, 499 ; Xiaomi M2004J19C, 4. Microscope Olympus CX23 (source secondaire)"
+    stain: "Giemsa (source secondaire)"
+    magnification: "×1000 (source secondaire)"
+    patient_id: "non précisé ; numéro de lame annoncé dans la datasheet mais absent de l'archive"
+    contents: "1 003 photos, 6 492 rectangles après retrait de 5 796 doublons"
+    annotations: "Rectangles en pixels (Labels-CSV.csv) ; Labels-YOLO inutilisable (mal calculé)"

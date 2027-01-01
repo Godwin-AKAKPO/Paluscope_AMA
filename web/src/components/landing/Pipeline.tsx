@@ -20,7 +20,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 
 export function Pipeline() {
   return (
-    <section aria-labelledby="approche-titre" className="border-y border-line bg-white py-28 sm:py-40">
+    <section aria-labelledby="approche-titre" className="border-y border-line bg-white py-20 sm:py-40">
       <Container>
         <SectionHeading id="approche-titre" eyebrow={approach.eyebrow} title={approach.title} subtitle={approach.subtitle} />
 
@@ -34,6 +34,8 @@ export function Pipeline() {
             viewport={{ once: true, margin: "-120px" }}
             transition={{ duration: 1.6, ease }}
           />
+          {/* Un point lumineux parcourt la chaîne, comme une image qui la traverse. */}
+          <span aria-hidden="true" className="pipeline-dot absolute top-[25px] hidden h-1.5 w-1.5 rounded-full bg-carmin lg:block" />
           <ol className="grid gap-10 sm:grid-cols-2 lg:grid-cols-6 lg:gap-6">
             {approach.steps.map((step, i) => {
               const Icon = icons[step.key] ?? Layers;
@@ -46,7 +48,8 @@ export function Pipeline() {
                   viewport={{ once: true, margin: "-120px" }}
                   transition={{ duration: 0.7, delay: 0.15 * i, ease }}
                 >
-                  <span className="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-line bg-paper text-ink transition-colors duration-300 hover:border-carmin hover:text-carmin">
+                  <span style={{ animationDelay: `${i}s` }}
+                    className="pipeline-step relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-line bg-paper text-ink transition-colors duration-300 hover:border-carmin hover:text-carmin">
                     <Icon className="h-6 w-6" strokeWidth={1.5} aria-hidden="true" />
                   </span>
                   <div>

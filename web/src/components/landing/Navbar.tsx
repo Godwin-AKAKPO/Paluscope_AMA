@@ -1,5 +1,6 @@
 // Barre de navigation fixe : transparente en haut de page, puis fond flouté au défilement.
 import { Menu, X } from "lucide-react";
+import { motion, useScroll, useSpring } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { nav, site } from "../../data/content";
@@ -9,6 +10,9 @@ import { Logo } from "./Logo";
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  // Trait carmin en haut : la part de la page déjà lue.
+  const { scrollYProgress } = useScroll();
+  const read = useSpring(scrollYProgress, { stiffness: 140, damping: 28 });
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -30,6 +34,7 @@ export function Navbar() {
         scrolled || open ? "border-b border-line/80 bg-paper/85 backdrop-blur-xl" : "border-b border-transparent"
       }`}
     >
+      <motion.div aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 origin-left bg-carmin" style={{ scaleX: read }} />
       <Container className="flex h-16 items-center justify-between">
         <a href="#top" aria-label="PaluScope, retour en haut de page">
           <Logo />
@@ -64,7 +69,7 @@ export function Navbar() {
       </Container>
 
       {open && (
-        <nav id="menu-mobile" aria-label="Navigation mobile" className="border-t border-line md:hidden">
+        <nav id="menu-mobile" aria-label="Navigation mobile" className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line md:hidden">
           <Container className="flex flex-col py-4">
             {nav.map((item) => (
               <a key={item.href} href={item.href} onClick={() => setOpen(false)} className="py-3 text-lg text-ink">

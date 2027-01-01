@@ -44,17 +44,17 @@ function Viewer({ d }: { d: Phase1Data }) {
       <div className="step-grid cols-3 narrow">
         <figure className="step-figure">
           <figcaption className="step-title"><b>1. Cellule originale</b></figcaption>
-          <img src={`${P1}/samples/${name}`} alt="Cellule originale" />
+          <img key={name} src={`${P1}/samples/${name}`} alt="Cellule originale" />
           <p className="muted small">{name}</p>
         </figure>
         <figure className="step-figure">
           <figcaption className="step-title"><b>2. Masque d'inclusions (HSV)</b></figcaption>
-          <img src={`${P1}/mask/${name}`} alt="Masque binaire" />
+          <img key={name} src={`${P1}/mask/${name}`} alt="Masque binaire" />
           <p className="muted small">Masque binaire des taches Giemsa</p>
         </figure>
         <figure className="step-figure">
           <figcaption className="step-title"><b>3. Boîtes candidates détectées</b></figcaption>
-          <img src={`${P1}/annotated/${name}`} alt="Boîtes candidates" />
+          <img key={name} src={`${P1}/annotated/${name}`} alt="Boîtes candidates" />
           <p className="muted small">{item.rows.length} inclusion(s) candidate(s)</p>
         </figure>
       </div>

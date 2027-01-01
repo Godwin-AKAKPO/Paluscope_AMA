@@ -1,4 +1,4 @@
-// Page « À venir » des phases pas encore intégrées au tableau de bord (3 à 6).
+// Page « À venir » des phases pas encore intégrées au tableau de bord (4 à 6).
 // Le titre, la période et l'objectif viennent de la frise de la landing (content.ts).
 import { timeline } from "../data/content";
 import { PhaseIntro } from "./ui";

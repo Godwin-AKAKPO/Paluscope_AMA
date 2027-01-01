@@ -91,9 +91,9 @@ function ChampionChoice({ cards, champion }: { cards: ModelCard[]; champion: Mod
               <th>Rang</th>
               <th>Modèle</th>
               <th className="num">ROC-AUC validation</th>
-              <th style={{ width: "34%" }} />
-              <th className="num">Seuil retenu ensuite</th>
-              <th className="num">Entraînement</th>
+              <th className="wide-only" style={{ width: "34%" }} />
+              <th className="num wide-only">Seuil retenu ensuite</th>
+              <th className="num wide-only">Entraînement</th>
             </tr>
           </thead>
           <tbody>
@@ -107,16 +107,16 @@ function ChampionChoice({ cards, champion }: { cards: ModelCard[]; champion: Mod
                   <td>{i + 1}</td>
                   <td>{c.display_name}{champ ? " ★ champion" : ""}</td>
                   <td className="num">{fmt(v, 4)}</td>
-                  <td><span className="bar" style={{ width: `${w}%`, opacity: champ ? 1 : 0.45 }} /></td>
-                  <td className="num">{fr(c.threshold.value)}</td>
-                  <td className="num">{int(Math.round(c.training_seconds))} s</td>
+                  <td className="wide-only"><span className="bar" style={{ width: `${w}%`, opacity: champ ? 1 : 0.45 }} /></td>
+                  <td className="num wide-only">{fr(c.threshold.value)}</td>
+                  <td className="num wide-only">{int(Math.round(c.training_seconds))} s</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </div>
-      <p className="muted small">La longueur des barres exagère volontairement les écarts : tous les modèles sont entre {fmt(worst, 4)} et {fmt(best, 4)}.</p>
+      <p className="muted small wide-only">La longueur des barres exagère volontairement les écarts : tous les modèles sont entre {fmt(worst, 4)} et {fmt(best, 4)}.</p>
 
       <Comment label="Pourquoi le ROC-AUC et pas la sensibilité">
         Un modèle ne dit pas « parasitée » ou « saine » : il donne un score. Le ROC-AUC mesure seulement
@@ -188,7 +188,7 @@ export function ResultsPage() {
 
       <Card
         title="Les critères du cahier des charges"
-        subtitle="Un point par modèle. Attention : l'axe commence à 0,90 pour rendre les écarts visibles. Survoler une ligne pour voir le calcul."
+        subtitle="Un point par modèle. Attention : l'axe commence à 0,90 pour rendre les écarts visibles. Survoler ou toucher une ligne pour voir le calcul."
       >
         <CriteriaStrips cards={cards} partition={partition} championId={championId} />
         <Comment>
@@ -200,7 +200,7 @@ export function ResultsPage() {
 
       <Card
         title="Ce qui distingue vraiment les modèles"
-        subtitle={`Sensibilité et spécificité de chaque modèle ${where}, au seuil de Youden. L'axe commence à 0,88. Survoler un modèle pour le détail.`}
+        subtitle={`Sensibilité et spécificité de chaque modèle ${where}, au seuil de Youden. L'axe commence à 0,88. Survoler ou toucher un modèle pour le détail.`}
       >
         <SensSpecBars cards={cards} partition={partition} championId={championId} />
         <Comment>
@@ -224,7 +224,7 @@ export function ResultsPage() {
 
       <Card
         title="Matrices de confusion"
-        subtitle="Ce que le modèle a décidé, comparé à la réalité. Survoler une case pour sa signification."
+        subtitle="Ce que le modèle a décidé, comparé à la réalité. VP et VN : bonnes réponses. FN : parasites manqués. FP : fausses alertes."
       >
         <ConfusionMatrices cards={cards} partition={partition} championId={championId} />
         <Comment>
